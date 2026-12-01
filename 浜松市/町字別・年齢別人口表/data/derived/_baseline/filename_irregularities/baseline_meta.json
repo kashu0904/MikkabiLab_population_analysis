@@ -1,0 +1,7 @@
+{
+  "created_at": "2026-05-03 02:07:09.272037",
+  "created_by_process": "10_copy_audit_filename_variants",
+  "source_snapshot_id": "2026-05-02T213754+0900",
+  "irregularity_count": 66,
+  "note": "初回実行時の既知揺れベースライン。新規揺れ検出時は、このCSVと比較する。"
+}

@@ -145,6 +145,255 @@ sdata <- lapply(sheets, function(sh) {
 ext <- function(dat, rows, col) {
   as.numeric(dat[rows, col][[1]])}
 
+
+#年齢別男性人口
+p000 <- unlist(lapply(sdata, ext, rows=  3  + 45 * index_vec, col = 3  )) #0歳人口
+p001 <- unlist(lapply(sdata, ext, rows=  4  + 45 * index_vec, col = 3  )) #1歳人口
+p002 <- unlist(lapply(sdata, ext, rows=  5  + 45 * index_vec, col = 3  )) #2歳人口
+p003 <- unlist(lapply(sdata, ext, rows=  6  + 45 * index_vec, col = 3  )) #3歳人口
+p004 <- unlist(lapply(sdata, ext, rows=  7  + 45 * index_vec, col = 3  )) #4歳人口
+p005 <- unlist(lapply(sdata, ext, rows=  9  + 45 * index_vec, col = 3  )) #5歳人口
+p006 <- unlist(lapply(sdata, ext, rows=  10  + 45 * index_vec, col = 3  )) #6歳人口
+p007 <- unlist(lapply(sdata, ext, rows=  11  + 45 * index_vec, col = 3  )) #7歳人口
+p008 <- unlist(lapply(sdata, ext, rows=  12  + 45 * index_vec, col = 3  )) #8歳人口
+p009 <- unlist(lapply(sdata, ext, rows=  13  + 45 * index_vec, col = 3  )) #9歳人口
+p010 <- unlist(lapply(sdata, ext, rows=  15  + 45 * index_vec, col = 3  )) #10歳人口
+p011 <- unlist(lapply(sdata, ext, rows=  16  + 45 * index_vec, col = 3  )) #11歳人口
+p012 <- unlist(lapply(sdata, ext, rows=  17  + 45 * index_vec, col = 3  )) #12歳人口
+p013 <- unlist(lapply(sdata, ext, rows=  18  + 45 * index_vec, col = 3  )) #13歳人口
+p014 <- unlist(lapply(sdata, ext, rows=  19  + 45 * index_vec, col = 3  )) #14歳人口
+p015 <- unlist(lapply(sdata, ext, rows=  21  + 45 * index_vec, col = 3  )) #15歳人口
+p016 <- unlist(lapply(sdata, ext, rows=  22  + 45 * index_vec, col = 3  )) #16歳人口
+p017 <- unlist(lapply(sdata, ext, rows=  23  + 45 * index_vec, col = 3  )) #17歳人口
+p018 <- unlist(lapply(sdata, ext, rows=  24  + 45 * index_vec, col = 3  )) #18歳人口
+p019 <- unlist(lapply(sdata, ext, rows=  25  + 45 * index_vec, col = 3  )) #19歳人口
+p020 <- unlist(lapply(sdata, ext, rows=  27  + 45 * index_vec, col = 3  )) #20歳人口
+p021 <- unlist(lapply(sdata, ext, rows=  28  + 45 * index_vec, col = 3  )) #21歳人口
+p022 <- unlist(lapply(sdata, ext, rows=  29  + 45 * index_vec, col = 3  )) #22歳人口
+p023 <- unlist(lapply(sdata, ext, rows=  30  + 45 * index_vec, col = 3  )) #23歳人口
+p024 <- unlist(lapply(sdata, ext, rows=  31  + 45 * index_vec, col = 3  )) #24歳人口
+p025 <- unlist(lapply(sdata, ext, rows=  33  + 45 * index_vec, col = 3  )) #25歳人口
+p026 <- unlist(lapply(sdata, ext, rows=  34  + 45 * index_vec, col = 3  )) #26歳人口
+p027 <- unlist(lapply(sdata, ext, rows=  35  + 45 * index_vec, col = 3  )) #27歳人口
+p028 <- unlist(lapply(sdata, ext, rows=  36  + 45 * index_vec, col = 3  )) #28歳人口
+p029 <- unlist(lapply(sdata, ext, rows=  37  + 45 * index_vec, col = 3  )) #29歳人口
+p030 <- unlist(lapply(sdata, ext, rows=  39  + 45 * index_vec, col = 3  )) #30歳人口
+p031 <- unlist(lapply(sdata, ext, rows=  40  + 45 * index_vec, col = 3  )) #31歳人口
+p032 <- unlist(lapply(sdata, ext, rows=  41  + 45 * index_vec, col = 3  )) #32歳人口
+p033 <- unlist(lapply(sdata, ext, rows=  42  + 45 * index_vec, col = 3  )) #33歳人口
+p034 <- unlist(lapply(sdata, ext, rows=  43  + 45 * index_vec, col = 3  )) #34歳人口
+p035 <- unlist(lapply(sdata, ext, rows=  3  + 45 * index_vec, col = 7  )) #35歳人口
+p036 <- unlist(lapply(sdata, ext, rows=  4  + 45 * index_vec, col = 7  )) #36歳人口
+p037 <- unlist(lapply(sdata, ext, rows=  5  + 45 * index_vec, col = 7  )) #37歳人口
+p038 <- unlist(lapply(sdata, ext, rows=  6  + 45 * index_vec, col = 7  )) #38歳人口
+p039 <- unlist(lapply(sdata, ext, rows=  7  + 45 * index_vec, col = 7  )) #39歳人口
+p040 <- unlist(lapply(sdata, ext, rows=  9  + 45 * index_vec, col = 7  )) #40歳人口
+p041 <- unlist(lapply(sdata, ext, rows=  10  + 45 * index_vec, col = 7  )) #41歳人口
+p042 <- unlist(lapply(sdata, ext, rows=  11  + 45 * index_vec, col = 7  )) #42歳人口
+p043 <- unlist(lapply(sdata, ext, rows=  12  + 45 * index_vec, col = 7  )) #43歳人口
+p044 <- unlist(lapply(sdata, ext, rows=  13  + 45 * index_vec, col = 7  )) #44歳人口
+p045 <- unlist(lapply(sdata, ext, rows=  15  + 45 * index_vec, col = 7  )) #45歳人口
+p046 <- unlist(lapply(sdata, ext, rows=  16  + 45 * index_vec, col = 7  )) #46歳人口
+p047 <- unlist(lapply(sdata, ext, rows=  17  + 45 * index_vec, col = 7  )) #47歳人口
+p048 <- unlist(lapply(sdata, ext, rows=  18  + 45 * index_vec, col = 7  )) #48歳人口
+p049 <- unlist(lapply(sdata, ext, rows=  19  + 45 * index_vec, col = 7  )) #49歳人口
+p050 <- unlist(lapply(sdata, ext, rows=  21  + 45 * index_vec, col = 7  )) #50歳人口
+p051 <- unlist(lapply(sdata, ext, rows=  22  + 45 * index_vec, col = 7  )) #51歳人口
+p052 <- unlist(lapply(sdata, ext, rows=  23  + 45 * index_vec, col = 7  )) #52歳人口
+p053 <- unlist(lapply(sdata, ext, rows=  24  + 45 * index_vec, col = 7  )) #53歳人口
+p054 <- unlist(lapply(sdata, ext, rows=  25  + 45 * index_vec, col = 7  )) #54歳人口
+p055 <- unlist(lapply(sdata, ext, rows=  27  + 45 * index_vec, col = 7  )) #55歳人口
+p056 <- unlist(lapply(sdata, ext, rows=  28  + 45 * index_vec, col = 7  )) #56歳人口
+p057 <- unlist(lapply(sdata, ext, rows=  29  + 45 * index_vec, col = 7  )) #57歳人口
+p058 <- unlist(lapply(sdata, ext, rows=  30  + 45 * index_vec, col = 7  )) #58歳人口
+p059 <- unlist(lapply(sdata, ext, rows=  31  + 45 * index_vec, col = 7  )) #59歳人口
+p060 <- unlist(lapply(sdata, ext, rows=  33  + 45 * index_vec, col = 7  )) #60歳人口
+p061 <- unlist(lapply(sdata, ext, rows=  34  + 45 * index_vec, col = 7  )) #61歳人口
+p062 <- unlist(lapply(sdata, ext, rows=  35  + 45 * index_vec, col = 7  )) #62歳人口
+p063 <- unlist(lapply(sdata, ext, rows=  36  + 45 * index_vec, col = 7  )) #63歳人口
+p064 <- unlist(lapply(sdata, ext, rows=  37  + 45 * index_vec, col = 7  )) #64歳人口
+p065 <- unlist(lapply(sdata, ext, rows=  39  + 45 * index_vec, col = 7  )) #65歳人口
+p066 <- unlist(lapply(sdata, ext, rows=  40  + 45 * index_vec, col = 7  )) #66歳人口
+p067 <- unlist(lapply(sdata, ext, rows=  41  + 45 * index_vec, col = 7  )) #67歳人口
+p068 <- unlist(lapply(sdata, ext, rows=  42  + 45 * index_vec, col = 7  )) #68歳人口
+p069 <- unlist(lapply(sdata, ext, rows=  43  + 45 * index_vec, col = 7  )) #69歳人口
+p070 <- unlist(lapply(sdata, ext, rows=  3  + 45 * index_vec, col = 11  )) #70歳人口
+p071 <- unlist(lapply(sdata, ext, rows=  4  + 45 * index_vec, col = 11  )) #71歳人口
+p072 <- unlist(lapply(sdata, ext, rows=  5  + 45 * index_vec, col = 11  )) #72歳人口
+p073 <- unlist(lapply(sdata, ext, rows=  6  + 45 * index_vec, col = 11  )) #73歳人口
+p074 <- unlist(lapply(sdata, ext, rows=  7  + 45 * index_vec, col = 11  )) #74歳人口
+p075 <- unlist(lapply(sdata, ext, rows=  9  + 45 * index_vec, col = 11  )) #75歳人口
+p076 <- unlist(lapply(sdata, ext, rows=  10  + 45 * index_vec, col = 11  )) #76歳人口
+p077 <- unlist(lapply(sdata, ext, rows=  11  + 45 * index_vec, col = 11  )) #77歳人口
+p078 <- unlist(lapply(sdata, ext, rows=  12  + 45 * index_vec, col = 11  )) #78歳人口
+p079 <- unlist(lapply(sdata, ext, rows=  13  + 45 * index_vec, col = 11  )) #79歳人口
+p080 <- unlist(lapply(sdata, ext, rows=  15  + 45 * index_vec, col = 11  )) #80歳人口
+p081 <- unlist(lapply(sdata, ext, rows=  16  + 45 * index_vec, col = 11  )) #81歳人口
+p082 <- unlist(lapply(sdata, ext, rows=  17  + 45 * index_vec, col = 11  )) #82歳人口
+p083 <- unlist(lapply(sdata, ext, rows=  18  + 45 * index_vec, col = 11  )) #83歳人口
+p084 <- unlist(lapply(sdata, ext, rows=  19  + 45 * index_vec, col = 11  )) #84歳人口
+p085 <- unlist(lapply(sdata, ext, rows=  21  + 45 * index_vec, col = 11  )) #85歳人口
+p086 <- unlist(lapply(sdata, ext, rows=  22  + 45 * index_vec, col = 11  )) #86歳人口
+p087 <- unlist(lapply(sdata, ext, rows=  23  + 45 * index_vec, col = 11  )) #87歳人口
+p088 <- unlist(lapply(sdata, ext, rows=  24  + 45 * index_vec, col = 11  )) #88歳人口
+p089 <- unlist(lapply(sdata, ext, rows=  25  + 45 * index_vec, col = 11  )) #89歳人口
+p090 <- unlist(lapply(sdata, ext, rows=  27  + 45 * index_vec, col = 11  )) #90歳人口
+p091 <- unlist(lapply(sdata, ext, rows=  28  + 45 * index_vec, col = 11  )) #91歳人口
+p092 <- unlist(lapply(sdata, ext, rows=  29  + 45 * index_vec, col = 11  )) #92歳人口
+p093 <- unlist(lapply(sdata, ext, rows=  30  + 45 * index_vec, col = 11  )) #93歳人口
+p094 <- unlist(lapply(sdata, ext, rows=  31  + 45 * index_vec, col = 11  )) #94歳人口
+p095 <- unlist(lapply(sdata, ext, rows=  33  + 45 * index_vec, col = 11  )) #95歳人口
+p096 <- unlist(lapply(sdata, ext, rows=  34  + 45 * index_vec, col = 11  )) #96歳人口
+p097 <- unlist(lapply(sdata, ext, rows=  35  + 45 * index_vec, col = 11  )) #97歳人口
+p098 <- unlist(lapply(sdata, ext, rows=  36  + 45 * index_vec, col = 11  )) #98歳人口
+p099 <- unlist(lapply(sdata, ext, rows=  37  + 45 * index_vec, col = 11  )) #99歳人口
+p100 <- unlist(lapply(sdata, ext, rows=  38  + 45 * index_vec, col = 11  )) #100歳人口
+p101 <- unlist(lapply(sdata, ext, rows=  39  + 45 * index_vec, col = 11  )) #101歳人口
+p102 <- unlist(lapply(sdata, ext, rows=  40  + 45 * index_vec, col = 11  )) #102歳人口
+p103 <- unlist(lapply(sdata, ext, rows=  41  + 45 * index_vec, col = 11  )) #103歳人口
+p104 <- unlist(lapply(sdata, ext, rows=  42  + 45 * index_vec, col = 11  )) #104~歳人口
+
+#年齢別女性人口
+p000 <- unlist(lapply(sdata, ext, rows=  3  + 45 * index_vec, col = 4  )) #0歳人口
+p001 <- unlist(lapply(sdata, ext, rows=  4  + 45 * index_vec, col = 4  )) #1歳人口
+p002 <- unlist(lapply(sdata, ext, rows=  5  + 45 * index_vec, col = 4  )) #2歳人口
+p003 <- unlist(lapply(sdata, ext, rows=  6  + 45 * index_vec, col = 4  )) #3歳人口
+p004 <- unlist(lapply(sdata, ext, rows=  7  + 45 * index_vec, col = 4  )) #4歳人口
+p005 <- unlist(lapply(sdata, ext, rows=  9  + 45 * index_vec, col = 4  )) #5歳人口
+p006 <- unlist(lapply(sdata, ext, rows=  10  + 45 * index_vec, col = 4  )) #6歳人口
+p007 <- unlist(lapply(sdata, ext, rows=  11  + 45 * index_vec, col = 4  )) #7歳人口
+p008 <- unlist(lapply(sdata, ext, rows=  12  + 45 * index_vec, col = 4  )) #8歳人口
+p009 <- unlist(lapply(sdata, ext, rows=  13  + 45 * index_vec, col = 4  )) #9歳人口
+p010 <- unlist(lapply(sdata, ext, rows=  15  + 45 * index_vec, col = 4  )) #10歳人口
+p011 <- unlist(lapply(sdata, ext, rows=  16  + 45 * index_vec, col = 4  )) #11歳人口
+p012 <- unlist(lapply(sdata, ext, rows=  17  + 45 * index_vec, col = 4  )) #12歳人口
+p013 <- unlist(lapply(sdata, ext, rows=  18  + 45 * index_vec, col = 4  )) #13歳人口
+p014 <- unlist(lapply(sdata, ext, rows=  19  + 45 * index_vec, col = 4  )) #14歳人口
+p015 <- unlist(lapply(sdata, ext, rows=  21  + 45 * index_vec, col = 4  )) #15歳人口
+p016 <- unlist(lapply(sdata, ext, rows=  22  + 45 * index_vec, col = 4  )) #16歳人口
+p017 <- unlist(lapply(sdata, ext, rows=  23  + 45 * index_vec, col = 4  )) #17歳人口
+p018 <- unlist(lapply(sdata, ext, rows=  24  + 45 * index_vec, col = 4  )) #18歳人口
+p019 <- unlist(lapply(sdata, ext, rows=  25  + 45 * index_vec, col = 4  )) #19歳人口
+p020 <- unlist(lapply(sdata, ext, rows=  27  + 45 * index_vec, col = 4  )) #20歳人口
+p021 <- unlist(lapply(sdata, ext, rows=  28  + 45 * index_vec, col = 4  )) #21歳人口
+p022 <- unlist(lapply(sdata, ext, rows=  29  + 45 * index_vec, col = 4  )) #22歳人口
+p023 <- unlist(lapply(sdata, ext, rows=  30  + 45 * index_vec, col = 4  )) #23歳人口
+p024 <- unlist(lapply(sdata, ext, rows=  31  + 45 * index_vec, col = 4  )) #24歳人口
+p025 <- unlist(lapply(sdata, ext, rows=  33  + 45 * index_vec, col = 4  )) #25歳人口
+p026 <- unlist(lapply(sdata, ext, rows=  34  + 45 * index_vec, col = 4  )) #26歳人口
+p027 <- unlist(lapply(sdata, ext, rows=  35  + 45 * index_vec, col = 4  )) #27歳人口
+p028 <- unlist(lapply(sdata, ext, rows=  36  + 45 * index_vec, col = 4  )) #28歳人口
+p029 <- unlist(lapply(sdata, ext, rows=  37  + 45 * index_vec, col = 4  )) #29歳人口
+p030 <- unlist(lapply(sdata, ext, rows=  39  + 45 * index_vec, col = 4  )) #30歳人口
+p031 <- unlist(lapply(sdata, ext, rows=  40  + 45 * index_vec, col = 4  )) #31歳人口
+p032 <- unlist(lapply(sdata, ext, rows=  41  + 45 * index_vec, col = 4  )) #32歳人口
+p033 <- unlist(lapply(sdata, ext, rows=  42  + 45 * index_vec, col = 4  )) #33歳人口
+p034 <- unlist(lapply(sdata, ext, rows=  43  + 45 * index_vec, col = 4  )) #34歳人口
+p035 <- unlist(lapply(sdata, ext, rows=  3  + 45 * index_vec, col = 8  )) #35歳人口
+p036 <- unlist(lapply(sdata, ext, rows=  4  + 45 * index_vec, col = 8  )) #36歳人口
+p037 <- unlist(lapply(sdata, ext, rows=  5  + 45 * index_vec, col = 8  )) #37歳人口
+p038 <- unlist(lapply(sdata, ext, rows=  6  + 45 * index_vec, col = 8  )) #38歳人口
+p039 <- unlist(lapply(sdata, ext, rows=  7  + 45 * index_vec, col = 8  )) #39歳人口
+p040 <- unlist(lapply(sdata, ext, rows=  9  + 45 * index_vec, col = 8  )) #40歳人口
+p041 <- unlist(lapply(sdata, ext, rows=  10  + 45 * index_vec, col = 8  )) #41歳人口
+p042 <- unlist(lapply(sdata, ext, rows=  11  + 45 * index_vec, col = 8  )) #42歳人口
+p043 <- unlist(lapply(sdata, ext, rows=  12  + 45 * index_vec, col = 8  )) #43歳人口
+p044 <- unlist(lapply(sdata, ext, rows=  13  + 45 * index_vec, col = 8  )) #44歳人口
+p045 <- unlist(lapply(sdata, ext, rows=  15  + 45 * index_vec, col = 8  )) #45歳人口
+p046 <- unlist(lapply(sdata, ext, rows=  16  + 45 * index_vec, col = 8  )) #46歳人口
+p047 <- unlist(lapply(sdata, ext, rows=  17  + 45 * index_vec, col = 8  )) #47歳人口
+p048 <- unlist(lapply(sdata, ext, rows=  18  + 45 * index_vec, col = 8  )) #48歳人口
+p049 <- unlist(lapply(sdata, ext, rows=  19  + 45 * index_vec, col = 8  )) #49歳人口
+p050 <- unlist(lapply(sdata, ext, rows=  21  + 45 * index_vec, col = 8  )) #50歳人口
+p051 <- unlist(lapply(sdata, ext, rows=  22  + 45 * index_vec, col = 8  )) #51歳人口
+p052 <- unlist(lapply(sdata, ext, rows=  23  + 45 * index_vec, col = 8  )) #52歳人口
+p053 <- unlist(lapply(sdata, ext, rows=  24  + 45 * index_vec, col = 8  )) #53歳人口
+p054 <- unlist(lapply(sdata, ext, rows=  25  + 45 * index_vec, col = 8  )) #54歳人口
+p055 <- unlist(lapply(sdata, ext, rows=  27  + 45 * index_vec, col = 8  )) #55歳人口
+p056 <- unlist(lapply(sdata, ext, rows=  28  + 45 * index_vec, col = 8  )) #56歳人口
+p057 <- unlist(lapply(sdata, ext, rows=  29  + 45 * index_vec, col = 8  )) #57歳人口
+p058 <- unlist(lapply(sdata, ext, rows=  30  + 45 * index_vec, col = 8  )) #58歳人口
+p059 <- unlist(lapply(sdata, ext, rows=  31  + 45 * index_vec, col = 8  )) #59歳人口
+p060 <- unlist(lapply(sdata, ext, rows=  33  + 45 * index_vec, col = 8  )) #60歳人口
+p061 <- unlist(lapply(sdata, ext, rows=  34  + 45 * index_vec, col = 8  )) #61歳人口
+p062 <- unlist(lapply(sdata, ext, rows=  35  + 45 * index_vec, col = 8  )) #62歳人口
+p063 <- unlist(lapply(sdata, ext, rows=  36  + 45 * index_vec, col = 8  )) #63歳人口
+p064 <- unlist(lapply(sdata, ext, rows=  37  + 45 * index_vec, col = 8  )) #64歳人口
+p065 <- unlist(lapply(sdata, ext, rows=  39  + 45 * index_vec, col = 8  )) #65歳人口
+p066 <- unlist(lapply(sdata, ext, rows=  40  + 45 * index_vec, col = 8  )) #66歳人口
+p067 <- unlist(lapply(sdata, ext, rows=  41  + 45 * index_vec, col = 8  )) #67歳人口
+p068 <- unlist(lapply(sdata, ext, rows=  42  + 45 * index_vec, col = 8  )) #68歳人口
+p069 <- unlist(lapply(sdata, ext, rows=  43  + 45 * index_vec, col = 8  )) #69歳人口
+p070 <- unlist(lapply(sdata, ext, rows=  3  + 45 * index_vec, col = 12  )) #70歳人口
+p071 <- unlist(lapply(sdata, ext, rows=  4  + 45 * index_vec, col = 12  )) #71歳人口
+p072 <- unlist(lapply(sdata, ext, rows=  5  + 45 * index_vec, col = 12  )) #72歳人口
+p073 <- unlist(lapply(sdata, ext, rows=  6  + 45 * index_vec, col = 12  )) #73歳人口
+p074 <- unlist(lapply(sdata, ext, rows=  7  + 45 * index_vec, col = 12  )) #74歳人口
+p075 <- unlist(lapply(sdata, ext, rows=  9  + 45 * index_vec, col = 12  )) #75歳人口
+p076 <- unlist(lapply(sdata, ext, rows=  10  + 45 * index_vec, col = 12  )) #76歳人口
+p077 <- unlist(lapply(sdata, ext, rows=  11  + 45 * index_vec, col = 12  )) #77歳人口
+p078 <- unlist(lapply(sdata, ext, rows=  12  + 45 * index_vec, col = 12  )) #78歳人口
+p079 <- unlist(lapply(sdata, ext, rows=  13  + 45 * index_vec, col = 12  )) #79歳人口
+p080 <- unlist(lapply(sdata, ext, rows=  15  + 45 * index_vec, col = 12  )) #80歳人口
+p081 <- unlist(lapply(sdata, ext, rows=  16  + 45 * index_vec, col = 12  )) #81歳人口
+p082 <- unlist(lapply(sdata, ext, rows=  17  + 45 * index_vec, col = 12  )) #82歳人口
+p083 <- unlist(lapply(sdata, ext, rows=  18  + 45 * index_vec, col = 12  )) #83歳人口
+p084 <- unlist(lapply(sdata, ext, rows=  19  + 45 * index_vec, col = 12  )) #84歳人口
+p085 <- unlist(lapply(sdata, ext, rows=  21  + 45 * index_vec, col = 12  )) #85歳人口
+p086 <- unlist(lapply(sdata, ext, rows=  22  + 45 * index_vec, col = 12  )) #86歳人口
+p087 <- unlist(lapply(sdata, ext, rows=  23  + 45 * index_vec, col = 12  )) #87歳人口
+p088 <- unlist(lapply(sdata, ext, rows=  24  + 45 * index_vec, col = 12  )) #88歳人口
+p089 <- unlist(lapply(sdata, ext, rows=  25  + 45 * index_vec, col = 12  )) #89歳人口
+p090 <- unlist(lapply(sdata, ext, rows=  27  + 45 * index_vec, col = 12  )) #90歳人口
+p091 <- unlist(lapply(sdata, ext, rows=  28  + 45 * index_vec, col = 12  )) #91歳人口
+p092 <- unlist(lapply(sdata, ext, rows=  29  + 45 * index_vec, col = 12  )) #92歳人口
+p093 <- unlist(lapply(sdata, ext, rows=  30  + 45 * index_vec, col = 12  )) #93歳人口
+p094 <- unlist(lapply(sdata, ext, rows=  31  + 45 * index_vec, col = 12  )) #94歳人口
+p095 <- unlist(lapply(sdata, ext, rows=  33  + 45 * index_vec, col = 12  )) #95歳人口
+p096 <- unlist(lapply(sdata, ext, rows=  34  + 45 * index_vec, col = 12  )) #96歳人口
+p097 <- unlist(lapply(sdata, ext, rows=  35  + 45 * index_vec, col = 12  )) #97歳人口
+p098 <- unlist(lapply(sdata, ext, rows=  36  + 45 * index_vec, col = 12  )) #98歳人口
+p099 <- unlist(lapply(sdata, ext, rows=  37  + 45 * index_vec, col = 12  )) #99歳人口
+p100 <- unlist(lapply(sdata, ext, rows=  38  + 45 * index_vec, col = 12  )) #100歳人口
+p101 <- unlist(lapply(sdata, ext, rows=  39  + 45 * index_vec, col = 12  )) #101歳人口
+p102 <- unlist(lapply(sdata, ext, rows=  40  + 45 * index_vec, col = 12  )) #102歳人口
+p103 <- unlist(lapply(sdata, ext, rows=  41  + 45 * index_vec, col = 12  )) #103歳人口
+p104 <- unlist(lapply(sdata, ext, rows=  42  + 45 * index_vec, col = 12  )) #104~歳人口
+
+
+
+
+
+
+
+
+p1014  <- unlist(lapply(sdata, ext, rows=  14 + 45 * index_vec, col = 2  )) #10~14歳人口
+p1519  <- unlist(lapply(sdata, ext, rows=  20 + 45 * index_vec, col = 2  )) #15~19歳人口
+p2024  <- unlist(lapply(sdata, ext, rows=  26 + 45 * index_vec, col = 2  )) #20~24歳人口
+p2529  <- unlist(lapply(sdata, ext, rows=  32 + 45 * index_vec, col = 2  )) #25~29歳人口
+p3034  <- unlist(lapply(sdata, ext, rows=  38 + 45 * index_vec, col = 2  )) #30~34歳人口
+p3539  <- unlist(lapply(sdata, ext, rows=  2  + 45 * index_vec, col = 6  )) #35~39歳人口
+p4044  <- unlist(lapply(sdata, ext, rows=  8  + 45 * index_vec, col = 6  )) #40~44歳人口
+p4549  <- unlist(lapply(sdata, ext, rows=  14 + 45 * index_vec, col = 6  )) #45~49歳人口
+p5054  <- unlist(lapply(sdata, ext, rows=  20 + 45 * index_vec, col = 6  )) #50~54歳人口
+p5559  <- unlist(lapply(sdata, ext, rows=  26 + 45 * index_vec, col = 6  )) #55~59歳人口
+p6064  <- unlist(lapply(sdata, ext, rows=  32 + 45 * index_vec, col = 6  )) #60~64歳人口
+p6569  <- unlist(lapply(sdata, ext, rows=  38 + 45 * index_vec, col = 6  )) #65~69歳人口
+p7074  <- unlist(lapply(sdata, ext, rows=  2  + 45 * index_vec, col = 10 )) #70~74歳人口
+p7579  <- unlist(lapply(sdata, ext, rows=  8  + 45 * index_vec, col = 10 )) #75~79歳人口
+p8084  <- unlist(lapply(sdata, ext, rows=  14 + 45 * index_vec, col = 10 )) #80~84歳人口
+p8589  <- unlist(lapply(sdata, ext, rows=  20 + 45 * index_vec, col = 10 )) #85~89歳人口
+p9094  <- unlist(lapply(sdata, ext, rows=  26 + 45 * index_vec, col = 10 )) #90~94歳人口
+p9500  <- unlist(lapply(sdata, ext, rows=  32 + 45 * index_vec, col = 10 )) #95~  歳人口
+
+
+
+
+
+
+
+
+
 p0004  <- unlist(lapply(sdata, ext, rows=  2  + 45 * index_vec, col = 2  )) #0 ~ 4歳人口
 p0509  <- unlist(lapply(sdata, ext, rows=  8  + 45 * index_vec, col = 2  )) #05~09歳人口
 p1014  <- unlist(lapply(sdata, ext, rows=  14 + 45 * index_vec, col = 2  )) #10~14歳人口

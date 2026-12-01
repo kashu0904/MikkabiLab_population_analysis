@@ -1,0 +1,7 @@
+﻿source_workbook,source_sheet,reference_sheet,change_type,area_name,area_level,classification,canonical_area_name,action,valid_from,valid_to,confidence,note
+04_都田地区.xlsx,,,not_in_latest_reference,新都田一丁目,aza,district_reassignment,新都田一丁目,mark_known,1993-04,2002-10,user_confirmed,1993-04〜2002-10は都田地区に収録。2003-04以降は新都田地区として分離。35工程で分析用地区名を新都田地区へ再割当する。
+04_都田地区.xlsx,,,not_in_latest_reference,新都田二丁目,aza,district_reassignment,新都田二丁目,mark_known,1993-04,2002-10,user_confirmed,1993-04〜2002-10は都田地区に収録。2003-04以降は新都田地区として分離。35工程で分析用地区名を新都田地区へ再割当する。
+04_都田地区.xlsx,,,not_in_latest_reference,新都田三丁目,aza,district_reassignment,新都田三丁目,mark_known,1993-04,2002-10,user_confirmed,1993-04〜2002-10は都田地区に収録。2003-04以降は新都田地区として分離。35工程で分析用地区名を新都田地区へ再割当する。
+04_都田地区.xlsx,,,not_in_latest_reference,新都田四丁目,aza,district_reassignment,新都田四丁目,mark_known,1993-04,2002-10,user_confirmed,1993-04〜2002-10は都田地区に収録。2003-04以降は新都田地区として分離。35工程で分析用地区名を新都田地区へ再割当する。
+04_都田地区.xlsx,,,not_in_latest_reference,新都田五丁目,aza,district_reassignment,新都田五丁目,mark_known,1993-04,2002-10,user_confirmed,1993-04〜2002-10は都田地区に収録。2003-04以降は新都田地区として分離。35工程で分析用地区名を新都田地区へ再割当する。
+02_引佐地区.xlsx,,,missing_from_sheet_vs_latest,神宮寺町,aza,residential_addressing,神宮寺町,mark_known,2013-04,,official_confirmed,「神宮寺町」は、2013年（平成25年）3月1日に新設されました。旧・引佐町井伊谷の一部で住居表示が実施された際、新たに設けられた町名です。https://www.city.hamamatsu.shizuoka.jp/gyousei/address/jinguji_hyoji/

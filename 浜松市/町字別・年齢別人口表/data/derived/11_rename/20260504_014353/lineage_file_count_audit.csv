@@ -1,0 +1,6 @@
+﻿"check_name","value","note"
+"actual_excel_file_count","349","11工程run配下に実在するExcelファイル数。"
+"lineage_row_count","349","dataset_file_lineage.csv の行数。重複統合がある場合、実ファイル数より多くなることがあります。"
+"lineage_unique_renamed_rel_path_count","349","dataset_file_lineage.csv の一意な renamed_rel_path 数。通常は実Excelファイル数と一致すべきです。"
+"files_not_in_lineage_count","0","実ファイルとして存在するが dataset_file_lineage.csv に載っていないExcelファイル数。0件であるべきです。"
+"lineage_not_in_files_count","0","dataset_file_lineage.csv に載っているが実ファイルとして存在しないExcelファイル数。0件であるべきです。"

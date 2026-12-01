@@ -434,7 +434,7 @@
     # 7) 表示・記号
     # ---------------------------
     label = list(
-      non_corp_mark = "×",
+      non_corp_mark = "△",
       mark_non_corporate = TRUE
     )
   )

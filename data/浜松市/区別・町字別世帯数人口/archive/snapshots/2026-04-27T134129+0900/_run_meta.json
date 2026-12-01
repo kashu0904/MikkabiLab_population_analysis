@@ -1,0 +1,43 @@
+{
+  "dataset": "区別・町字別世帯数人口",
+  "publisher": "浜松市",
+  "snapshot_id": "2026-04-27T134129+0900",
+  "started_at": "2026-04-27T13:41:29.776500+09:00",
+  "finished_at": "2026-04-27T13:48:36.279350+09:00",
+  "ntp_server_started": "ntp.nict.jp",
+  "ntp_server_finished": "ntp.nict.jp",
+  "elapsed_monotonic_sec": 426.5,
+  "script_name": "浜松市_区別町字別世帯数人口_ダウンロード.py",
+  "script_sha256": "e5873415ea90aaf8803818534126e23c98edec5a70c665694c633a9858ca32bc",
+  "python_version": "3.10.0 (tags/v3.10.0:b494f59, Oct  4 2021, 19:00:18) [MSC v.1929 64 bit (AMD64)]",
+  "base_urls": [
+    "https://www.city.hamamatsu.shizuoka.jp/gyousei/library/1_jinkou-setai/005_kubetsu.html",
+    "https://www.city.hamamatsu.shizuoka.jp/gyousei/library/1_jinkou-setai/005_past_kubetsu2.html",
+    "https://www.city.hamamatsu.shizuoka.jp/gyousei/library/1_jinkou-setai/005_past_kubetsu1.html",
+    "https://www.city.hamamatsu.shizuoka.jp/gyousei/library/1_jinkou-setai/005_past_kubetsu.html"
+  ],
+  "target_exts": [
+    ".xls",
+    ".xlsx"
+  ],
+  "merger_cutoff_ym": {
+    "year": 2005,
+    "month": 7
+  },
+  "reorg_cutoff_ym": {
+    "year": 2024,
+    "month": 1
+  },
+  "expected_fixed_total_old_before": 287,
+  "outputs": {
+    "snapshot_root": "C:\\Users\\pirat\\Documents\\MikkabiLab_population_analysis\\data\\浜松市\\区別・町字別世帯数人口\\archive\\snapshots\\2026-04-27T134129+0900",
+    "manifest_csv": "_manifest_download.csv",
+    "tools_dir": "tools"
+  },
+  "counts": {
+    "合併前": 66,
+    "再編前": 221,
+    "再編後": 28,
+    "other": 0
+  }
+}

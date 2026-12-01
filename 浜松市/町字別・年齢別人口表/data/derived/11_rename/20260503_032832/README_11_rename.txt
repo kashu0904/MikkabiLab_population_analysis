@@ -1,0 +1,19 @@
+# 11 rename result
+
+audit_run_dir: C:/Users/pirat/Documents/MikkabiLab_population_analysis/浜松市/町字別・年齢別人口表/data/derived/10_copy_audit/20260503_032707
+rename_run_root: C:/Users/pirat/Documents/MikkabiLab_population_analysis/浜松市/町字別・年齢別人口表/data/derived/11_rename/20260503_032832
+
+## rule
+Only rows approved by baseline in rename_plan.csv were renamed.
+The original archive under data/archive was not modified.
+Original download metadata is not physically copied forward; it is inherited by reference through process_manifest.json.
+
+## outputs
+run root: canonicalized files for the next shaping/duckdb step
+rename_log.csv: old path -> new path and status
+post_rename_audit.csv: filename check after rename
+post_rename_irregularities.csv: should be empty unless manual action is needed
+residual_cleanup_log.csv: safety cleanup for known residual tenryuuku/tennryuuku cases
+dataset_file_lineage.csv: source archive file -> copied file -> renamed file with sha256
+process_manifest.json: lineage reference to 10_copy_audit and inherited 00 download snapshot
+

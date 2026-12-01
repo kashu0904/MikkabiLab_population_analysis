@@ -3,7 +3,7 @@ library(readxl)
 library(openxlsx)
 
 # ==== 設定 ====
-input_dir    <- "C:/Users/pirat/Documents/Mikkabi_population_analysis/data/raw/Population_By_Town_and_Age/kitaku and hamanaku"
+input_dir    <- "C:/Users/pirat/Documents/MikkabiLab_population_analysis/data/raw/Population_By_Town_and_Age/kitaku and hamanaku"
 pattern      <- "^jinkousu_areaage_.*\\.(xls|xlsx)$"
 target_sheet <- "浜名区"
 target_year  <- 2025
@@ -11,9 +11,9 @@ latest_only  <- FALSE   # ← 最新月だけ欲しければ TRUE に
 
 # 出力ファイル（latest_onlyで名前を変える）
 output_path <- if (latest_only) {
-  "C:/Users/pirat/Documents/Mikkabi_population_analysis/data/processed/hamanaku_population_2025_latest.xlsx"
+  "C:/Users/pirat/Documents/MikkabiLab_population_analysis/data/processed/hamanaku_population_2025_latest.xlsx"
 } else {
-  "C:/Users/pirat/Documents/Mikkabi_population_analysis/data/processed/hamanaku_population_2025.xlsx"
+  "C:/Users/pirat/Documents/MikkabiLab_population_analysis/data/processed/hamanaku_population_2025.xlsx"
 }
 
 # ==== ファイル列挙 ====

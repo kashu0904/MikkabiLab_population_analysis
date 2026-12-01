@@ -100,7 +100,7 @@ capture_warnings_v1 <- function(expr, log, ctx) {
 }
 
 # ---- 入力 -------------------------------------------------------------------
-TARGET_YEAR <- 2025
+TARGET_YEAR <- 2026
 
 # 入力CSV（project_root基準の相対パス）
 #  - ここが存在するなら必ずこれを使う

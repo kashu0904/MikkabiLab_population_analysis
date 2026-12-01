@@ -29,14 +29,14 @@ library(readxl)
 library(openxlsx)
 
 # 入力／出力パス
-input_dir <- "C:/Users/pirat/Documents/mikkabi_population_analysis/data/raw/Population_By_Town_and_Age/kitaku and hamanaku"
+input_dir <- "C:/Users/pirat/Documents/MikkabiLab_population_analysis/data/raw/Population_By_Town_and_Age/kitaku and hamanaku"
 
 output_paths <- list(
-  "三ヶ日地区" = "C:/Users/pirat/Documents/mikkabi_population_analysis/data/processed/mikkabi_population_combined.xlsx",
-  "引佐地区"   = "C:/Users/pirat/Documents/mikkabi_population_analysis/data/processed/inasa_population_combined.xlsx",
-  "細江地区"   = "C:/Users/pirat/Documents/mikkabi_population_analysis/data/processed/hosoe_population_combined.xlsx",
-  "都田地区"　 = "C:/Users/pirat/Documents/mikkabi_population_analysis/data/processed/miyakoda_population_combined.xlsx",
-  "新都田地区" = "C:/Users/pirat/Documents/mikkabi_population_analysis/data/processed/shinmiyakoda_population_combined.xlsx"
+  "三ヶ日地区" = "C:/Users/pirat/Documents/MikkabiLab_population_analysis/data/processed/mikkabi_population_combined.xlsx",
+  "引佐地区"   = "C:/Users/pirat/Documents/MikkabiLab_population_analysis/data/processed/inasa_population_combined.xlsx",
+  "細江地区"   = "C:/Users/pirat/Documents/MikkabiLab_population_analysis/data/processed/hosoe_population_combined.xlsx",
+  "都田地区"　 = "C:/Users/pirat/Documents/MikkabiLab_population_analysis/data/processed/miyakoda_population_combined.xlsx",
+  "新都田地区" = "C:/Users/pirat/Documents/MikkabiLab_population_analysis/data/processed/shinmiyakoda_population_combined.xlsx"
 )
 
 # ファイル一覧取得

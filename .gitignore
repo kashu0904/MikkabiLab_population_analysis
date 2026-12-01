@@ -42,3 +42,35 @@ po/*~
 # Temporary files
 *.tmp
 *.bak
+.positai
+
+# Analysis outputs
+/figures/
+/data/exports/
+
+# R generated plots
+Rplot*.png
+Rplot*.pdf
+
+# R workspace backups
+.RData_backup*
+
+# Generated exports in all subdirectories
+**/data/exports/
+
+# Downloaded statistical data
+**/data/raw/
+
+# Generated intermediate data
+**/data/normalized/
+**/data/processed/
+
+# Generated output and archives
+**/data/exports/
+**/data/archive/
+**/figures/
+
+# Generated databases
+*.duckdb
+*.duckdb.wal
+
