@@ -1,0 +1,11 @@
+﻿ward,region_key,district,jichikai,households,corporate,asof,source_url
+中央区,minami,五島地区,松島町,263,True,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,五島地区,江之島町,108,True,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,五島地区,福島町,130,True,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,五島地区,西島町東,186,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,五島地区,西島町西,215,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,五島地区,遠州浜第一,284,True,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,五島地区,遠州浜第三,560,True,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,五島地区,遠州浜第二,485,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,五島地区,遠州浜第五,100,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,五島地区,遠州浜第四,195,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html

@@ -1,0 +1,6 @@
+﻿ward,region_key,district,jichikai,households,corporate,asof,source_url
+中央区,naka,富塚地区,富塚町中,1662,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,富塚地区,富塚町北,1508,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,富塚地区,富塚町東,1697,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,富塚地区,富塚町西,1563,True,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,富塚地区,西和,1550,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html

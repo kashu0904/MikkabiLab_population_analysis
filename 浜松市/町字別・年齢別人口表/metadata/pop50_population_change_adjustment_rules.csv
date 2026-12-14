@@ -1,0 +1,2 @@
+enabled,target_ward,target_district,base_yyyy_mm,compare_yyyy_mm,operation,source_district,manual_base_population,note
+TRUE,中央区,萩丘地区,2006-04,2026-04,add_base_population,花川地区,,萩丘地区の2006-04人口に花川地区の2006-04人口を加算して、現行地区構成に合わせる。

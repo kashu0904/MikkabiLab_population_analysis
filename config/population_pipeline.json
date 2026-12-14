@@ -1,0 +1,459 @@
+{
+  "shared_stages": {
+    "31": {
+      "script": "自治体別人口/共通取込/31_共通形式の人口CSVから候補DuckDBを構築・検証.R",
+      "inputs": [
+        "20"
+      ],
+      "result": "run_root",
+      "label": "正規化CSVから候補DBを構築"
+    },
+    "33": {
+      "script": "人口統計共通処理/人口実績/database/33_候補DBに既知の町字変更と出力判断対象を記録.R",
+      "inputs": [
+        "31"
+      ],
+      "result": "run_root",
+      "label": "既知の地域変更を記録"
+    },
+    "34": {
+      "script": "人口統計共通処理/人口実績/database/34_取込監査をまとめて観測人口の最終DuckDBを作成.R",
+      "inputs": [
+        "33"
+      ],
+      "result": "run_root",
+      "label": "最終DBを構築"
+    },
+    "35": {
+      "script": "人口統計共通処理/人口実績/database/35_観測人口DBから年齢別人口と人口指標を集計.R",
+      "inputs": [
+        "34"
+      ],
+      "result": "run_root",
+      "label": "観測人口指標を作成"
+    },
+    "41": {
+      "script": "人口統計共通処理/人口実績/exports/41_地区・町字・行政単位の観測人口と指標をCSV・RDS出力.R",
+      "inputs": [
+        "35"
+      ],
+      "result": "run_root",
+      "label": "地域別の観測CSV/RDSを出力"
+    },
+    "50": {
+      "script": "人口統計共通処理/人口実績/plotting/50_観測人口の推移・年齢構成・人口ピラミッドを出力.R",
+      "inputs": [
+        "41"
+      ],
+      "result": "RUN_ROOT",
+      "label": "観測人口図表"
+    },
+    "42-validate": {
+      "script": "人口統計共通処理/人口実績/exports/42_観測CSV・RDSの存在・ハッシュ・行列数・読込可否を検証.R",
+      "inputs": [
+        "41"
+      ],
+      "label": "観測CSV/RDSを検査"
+    }
+  },
+  "municipalities": {
+    "hamamatsu": {
+      "name": "浜松市",
+      "workspace": "浜松市/町字別・年齢別人口表",
+      "db_prefix": "hamamatsu_",
+      "geography": "自治体別人口/浜松市/設定/浜松市の地区定義・行政区の変遷・出力対象月設定.R",
+      "stages": {
+        "10": {
+          "script": "自治体別人口/浜松市/取込/正規化/10_原本Excelを複製してファイル名の表記揺れを監査.R",
+          "inputs": [
+            "00"
+          ],
+          "label": "コピーとファイル名監査"
+        },
+        "11": {
+          "script": "自治体別人口/浜松市/取込/正規化/11_承認済み計画で作業用Excelのファイル名を統一.R",
+          "inputs": [
+            "10"
+          ],
+          "label": "承認済み計画の適用"
+        },
+        "20": {
+          "script": "自治体別人口/浜松市/取込/正規化/20_浜松市の人口表を地区・年月別のExcelに正規化.R",
+          "inputs": [
+            "11"
+          ],
+          "result": "run_root",
+          "label": "地区別Excel正規化"
+        },
+        "30": {
+          "script": "自治体別人口/浜松市/取込/正規化/30_正規化済み人口ExcelのシートをRDSにキャッシュ.R",
+          "inputs": [
+            "20"
+          ],
+          "result": "run_root",
+          "label": "中間ExcelをRDSキャッシュに変換"
+        },
+        "31": {
+          "script": "自治体別人口/浜松市/取込/DB作成・取込監査/31_浜松市のExcelキャッシュから人口候補DuckDBを構築・監査.R",
+          "inputs": [
+            "30"
+          ],
+          "result": "run_root",
+          "label": "浜松市Excel専用抽出・候補DB監査"
+        },
+        "32": {
+          "script": "自治体別人口/浜松市/取込/DB作成・取込監査/32_未分類の町字変更から目視確認用CSVを作成.R",
+          "inputs": [
+            "31"
+          ],
+          "label": "既知差分レビュー表"
+        },
+        "37": {
+          "script": "自治体別人口/浜松市/取込/DB作成・取込監査/37_原本Excelから地区内の町字掲載順を抽出.R",
+          "inputs": [
+            "31"
+          ],
+          "label": "原本Excelの地区内町字順"
+        },
+        "40": {
+          "script": "自治体別人口/浜松市/人口実績/reports/40_地域別の人口データ出力ルールと順序表の原案を作成.R",
+          "inputs": [
+            "35"
+          ],
+          "label": "書き出し用メタデータのひな形"
+        },
+        "51": {
+          "script": "自治体別人口/浜松市/人口実績/reports/51_地区・町字の掲載順・重複・欠けをHTMLとCSVで点検.R",
+          "inputs": [
+            "41"
+          ],
+          "label": "地区別町字順HTML"
+        },
+        "53": {
+          "script": "自治体別人口/浜松市/将来推計/one_off/53_三ヶ日・引佐・細江の実績と推計の人口ピラミッドを出力.R",
+          "inputs": [
+            "41",
+            "42-project"
+          ],
+          "result": "RUN_ROOT",
+          "label": "三ヶ日・引佐・細江の観測／推計ピラミッド"
+        },
+        "54": {
+          "script": "自治体別人口/浜松市/人口実績/one_off/54_三ヶ日・引佐・細江の1950年人口ピラミッドを2025年の軸で出力.R",
+          "inputs": [
+            "41"
+          ],
+          "result": "RUN_ROOT",
+          "label": "1950年の3地区の人口ピラミッド"
+        },
+        "99": {
+          "script": "自治体別人口/浜松市/人口実績/reports/99_浜松市・区・地区の最新人口と世帯数をHTML・CSV出力.R",
+          "inputs": [
+            "41",
+            "households"
+          ],
+          "label": "最新人口概況（市・区・地区）をHTML/CSVで出力"
+        },
+        "00": {
+          "script": "自治体別人口/浜松市/取込/取得/00_浜松市の町字別・年齢別人口Excelを取得して保存.py",
+          "inputs": [],
+          "label": "浜松市の公開Excel取得"
+        },
+        "43-summary": {
+          "script": "自治体別人口/浜松市/将来推計/reports/43_浜松の地区総人口を実績・推計の指定時点別に出力.R",
+          "inputs": [
+            "36"
+          ],
+          "result": "run_root",
+          "label": "観測・推計を含む地区総人口"
+        },
+        "43-seminar": {
+          "script": "自治体別人口/浜松市/将来推計/one_off/43_講座配布用に地区・町字別の実績・推計人口CSVを作成.R",
+          "inputs": [],
+          "label": "セミナー配布用人口CSV"
+        },
+        "households": {
+          "script": "自治体別人口/浜松市/人口実績/households/地区・区・市の最新世帯数をExcelから抽出・照合.R",
+          "inputs": [],
+          "label": "世帯数抽出と検証の関数。RStudioで run_export() を実行"
+        },
+        "50-hamana": {
+          "script": "自治体別人口/浜松市/将来推計/one_off/50_浜名区の公表将来人口表から年齢構成と高齢化率を作図.R",
+          "inputs": [],
+          "result": "RUN_ROOT",
+          "label": "浜名区の公表推計表から作図"
+        },
+        "52-ward": {
+          "script": "自治体別人口/浜松市/人口実績/one_off/52_浜松の現行3区で地区指標と2006年から2026年の人口増減を作図.R",
+          "inputs": [
+            "41",
+            "households"
+          ],
+          "result": "RUN_ROOT",
+          "label": "現行3区の地区別比較"
+        },
+        "52-ward-regions": {
+          "script": "自治体別人口/浜松市/人口実績/one_off/52_浜松の地区別人口増減グラフを地域別の基準線付きで出力.R",
+          "inputs": [
+            "41",
+            "households"
+          ],
+          "result": "RUN_ROOT",
+          "label": "地域別基準線付き地区別比較"
+        },
+        "99-current": {
+          "script": "自治体別人口/浜松市/人口実績/reports/99_浜松市・現行3区・地区の最新人口と世帯数をHTML・CSV出力.R",
+          "inputs": [
+            "41",
+            "households"
+          ],
+          "label": "最新人口概況（市・現行3区・地区）をHTML/CSVで出力"
+        },
+        "area-counts": {
+          "script": "自治体別人口/浜松市/人口実績/reports/05_人口図表のサイズ設定用に地区別の町字数を集計.R",
+          "inputs": [
+            "41"
+          ],
+          "result": "RUN_ROOT",
+          "label": "作図設定用の町字数"
+        },
+        "area-member-counts": {
+          "script": "自治体別人口/浜松市/人口実績/reports/05_地区内の町字数を年月別に集計してCSV・棒グラフ出力.R",
+          "inputs": [
+            "41"
+          ],
+          "label": "地区内町字数一覧・棒グラフ"
+        },
+        "plot-preview": {
+          "script": "自治体別人口/浜松市/人口実績/figure_presets/01_指定地区の人口図表をRStudioの画面で確認.R",
+          "inputs": [
+            "41"
+          ],
+          "label": "RStudioのPlot pane用単地区確認",
+          "plot_preview": true
+        },
+        "plot-test": {
+          "script": "自治体別人口/浜松市/人口実績/figure_presets/02_指定地区の人口図表をPDF・PNG・SVGで試験出力.R",
+          "inputs": [
+            "41"
+          ],
+          "result": "RUN_ROOT",
+          "label": "単地区の多形式作図"
+        },
+        "plot-selected": {
+          "script": "自治体別人口/浜松市/人口実績/figure_presets/03_指定した地区・区・市の組み合わせで人口図表を出力.R",
+          "inputs": [
+            "41"
+          ],
+          "result": "RUN_ROOT",
+          "label": "指定グループの作図"
+        },
+        "plot-all": {
+          "script": "自治体別人口/浜松市/人口実績/figure_presets/04_全地区・区・市の人口推移・年齢構成・ピラミッドを一括出力.R",
+          "inputs": [
+            "41"
+          ],
+          "result": "RUN_ROOT",
+          "label": "全地区・区・市の一括作図"
+        },
+        "plot-pyramids": {
+          "script": "自治体別人口/浜松市/人口実績/figure_presets/04_全地区・区・市の最新人口ピラミッドをPDFで一括出力.R",
+          "inputs": [
+            "41"
+          ],
+          "label": "最新人口ピラミッドの一括PDF"
+        },
+        "plot-test-gg": {
+          "script": "自治体別人口/浜松市/人口実績/figure_presets/05_指定地区で選んだ種類の人口グラフを試験出力.R",
+          "inputs": [
+            "41"
+          ],
+          "label": "選択図種の確認"
+        },
+        "jichikai-download": {
+          "script": "population_pipeline/jichikai/acquisition/浜松市自治連合会の自治会別世帯数・法人格を取得.py",
+          "inputs": [],
+          "label": "浜松市自治連合会の公開データ取得・履歴保存",
+          "workspace": ".",
+          "figure_namespace": "自治会",
+          "accepts_year": true
+        },
+        "jichikai-plot-preview": {
+          "script": "population_pipeline/jichikai/plotting/01_指定地区の自治会世帯数の棒・円グラフをRStudioで確認.R",
+          "inputs": [],
+          "label": "自治会の棒・円グラフをRStudioのPlot paneで確認",
+          "workspace": ".",
+          "figure_namespace": "自治会",
+          "accepts_year": true,
+          "plot_preview": true
+        },
+        "jichikai-plot-test": {
+          "script": "population_pipeline/jichikai/plotting/02_指定地区の自治会世帯数の棒・円グラフを4形式で試験出力.R",
+          "inputs": [],
+          "label": "自治会の単地区を4形式で書き出し",
+          "workspace": ".",
+          "figure_namespace": "自治会",
+          "accepts_year": true
+        },
+        "jichikai-plot-all": {
+          "script": "population_pipeline/jichikai/plotting/03_全地区の自治会世帯数の棒・円グラフをサイズ別に一括出力.R",
+          "inputs": [],
+          "label": "全地区の自治会図表をサイズ別に一括出力",
+          "workspace": ".",
+          "figure_namespace": "自治会",
+          "accepts_year": true
+        },
+        "jichikai-plot-flat": {
+          "script": "population_pipeline/jichikai/plotting/04_全地区の自治会世帯数の棒・円グラフを地域別に連番出力.R",
+          "inputs": [],
+          "label": "全地区の自治会図表を連番付きで一括出力",
+          "workspace": ".",
+          "figure_namespace": "自治会",
+          "accepts_year": true
+        },
+        "jichikai-aggregate": {
+          "script": "population_pipeline/jichikai/aggregation/自治会数・世帯数・法人格を区・地域・地区別に集計.R",
+          "inputs": [],
+          "label": "区・地域・地区単位の自治会集計CSV",
+          "workspace": ".",
+          "figure_namespace": "自治会",
+          "accepts_year": true
+        },
+        "jichikai-flat-table": {
+          "script": "population_pipeline/jichikai/aggregation/区と地域の自治会集計を結合して地域別表を作成.R",
+          "inputs": [],
+          "label": "区と地域の情報を1行にまとめたCSV",
+          "workspace": ".",
+          "figure_namespace": "自治会",
+          "accepts_year": true
+        },
+        "jichikai-diagnose": {
+          "script": "population_pipeline/jichikai/plotting/00_日本語フォントとGhostscriptの利用環境を診断.R",
+          "inputs": [],
+          "label": "日本語フォント・Ghostscriptの診断",
+          "workspace": ".",
+          "figure_namespace": "自治会"
+        },
+        "jichikai-mikkabi-six": {
+          "script": "population_pipeline/jichikai/one_off/三ヶ日六区の自治会別世帯数・構成比を棒・円グラフで出力.R",
+          "inputs": [],
+          "label": "固定入力を使う三ヶ日六区の専用図表",
+          "workspace": ".",
+          "figure_namespace": "自治会"
+        }
+      },
+      "recipes": {
+        "prepare": [
+          "20",
+          "30"
+        ],
+        "latest-overview": [
+          "99"
+        ],
+        "latest-overview-current-admin": [
+          "99-current"
+        ]
+      },
+      "projection": "自治体別人口/浜松市/将来推計/将来人口推計の基準年・対象地域・計算条件設定.R"
+    },
+    "toyohashi": {
+      "name": "豊橋市",
+      "workspace": "豊橋市/年齢各歳男女別人口表",
+      "stages": {
+        "20": {
+          "script": "自治体別人口/豊橋市/取込/正規化/20_豊橋市の年齢別人口CSVを共通の縦持ち形式に正規化.py",
+          "inputs": [
+            "00"
+          ],
+          "label": "公開CSVから共通形式へ正規化"
+        },
+        "00": {
+          "script": "自治体別人口/豊橋市/取込/取得/00_豊橋市の各歳男女別人口CSVを取得して保存.py",
+          "inputs": [],
+          "label": "豊橋市の公開CSV取得"
+        },
+        "report-latest": {
+          "script": "自治体別人口/豊橋市/人口実績/one_off/豊橋市の2026年9月の人口指標と人口ピラミッドを出力.R",
+          "inputs": [],
+          "label": "2026年9月の既存指標・ピラミッド"
+        },
+        "report-projection": {
+          "script": "自治体別人口/豊橋市/将来推計/one_off/豊橋市の日本人人口推計と2000年から2050年のピラミッドを出力.R",
+          "inputs": [],
+          "result": "RUN_ROOT",
+          "label": "日本人人口の既存コーホート推計・図表"
+        }
+      },
+      "recipes": {
+        "prepare": [
+          "20"
+        ]
+      },
+      "projection": "自治体別人口/豊橋市/将来推計/将来人口推計の基準年・対象地域・計算条件設定.R"
+    }
+  },
+  "projection_stages": {
+    "36": {
+      "script": "人口統計共通処理/将来推計/database/36_コーホート変化率法で将来人口の推計DBを構築.R",
+      "inputs": [
+        "35"
+      ],
+      "result": "run_root",
+      "label": "コーホート変化率法の人口推計"
+    },
+    "42-project": {
+      "script": "人口統計共通処理/将来推計/exports/42_将来推計の年齢別人口と指標を地域別にCSV・RDS出力.R",
+      "inputs": [
+        "36"
+      ],
+      "result": "run_root",
+      "label": "推計CSV/RDSの出力"
+    },
+    "52": {
+      "script": "人口統計共通処理/将来推計/plotting/52_観測人口と将来推計を比較図・人口ピラミッドで出力.R",
+      "inputs": [
+        "41",
+        "42-project"
+      ],
+      "result": "RUN_ROOT",
+      "label": "観測値と推計値の比較図"
+    }
+  },
+  "common_recipes": {
+    "observed": [
+      "33",
+      "34",
+      "35",
+      "41"
+    ],
+    "observed-with-plots": [
+      "33",
+      "34",
+      "35",
+      "41",
+      "50"
+    ],
+    "projection": [
+      "36",
+      "42-project"
+    ],
+    "projection-with-plots": [
+      "36",
+      "42-project",
+      "52"
+    ],
+    "observed-from-duckdb": [
+      "33",
+      "34",
+      "35",
+      "41"
+    ],
+    "observed-from-duckdb-with-plots": [
+      "33",
+      "34",
+      "35",
+      "41",
+      "50"
+    ]
+  }
+}

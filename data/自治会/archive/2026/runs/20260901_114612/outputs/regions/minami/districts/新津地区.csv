@@ -1,0 +1,11 @@
+﻿ward,region_key,district,jichikai,households,corporate,asof,source_url
+中央区,minami,新津地区,倉松町,425,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,新津地区,卸本町,205,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,新津地区,堤町,236,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,新津地区,小沢渡町,950,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,新津地区,小沢渡町西,214,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,新津地区,新橋町東,795,True,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,新津地区,新橋町西,881,True,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,新津地区,法枝町,250,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,新津地区,田尻町,271,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html
+中央区,minami,新津地区,米津町,664,False,2026-04-01,https://www.hamajitiren.jp/chiiki/minami02.html

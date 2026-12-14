@@ -1,0 +1,17 @@
+﻿ward,region_key,district,jichikai,households,corporate,asof,source_url
+中央区,naka,曳馬地区,上島町北,1070,True,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,上島町南,1003,True,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,上島町東,1619,True,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,上島町西,902,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,助信町,1208,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,十軒町,838,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,新津町,1065,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,早出町,3110,True,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,曳馬町三浦,525,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,曳馬町宮,449,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,曳馬町本郷,960,True,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,曳馬町金屋,598,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,曳馬町阿弥陀,1180,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,細島町,969,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,茄子町,440,True,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,曳馬地区,高林,1388,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html

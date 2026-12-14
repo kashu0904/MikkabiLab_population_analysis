@@ -1,0 +1,56 @@
+# R / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Rapp.history
+.RDataTmp
+
+# R package build artifacts
+*-Ex.R
+/*.tar.gz
+/*.Rcheck/
+.Rbuildignore
+
+# RStudio Connect
+rsconnect/
+
+# Quarto / R Markdown caches
+*_cache/
+cache/
+*.utf8.md
+*.knit.md
+
+# Vignettes output
+vignettes/*.html
+vignettes/*.pdf
+
+# OAuth2 token
+.httr-oauth
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Environment files (uncomment if needed)
+# .Renviron
+# .Rprofile
+
+# Translation temp files
+po/*~
+
+# Temporary files
+*.tmp
+*.bak
+.positai
+
+# Analysis outputs
+/figures/
+/data/exports/
+
+# R generated plots
+Rplot*.png
+Rplot*.pdf
+
+# R workspace backups
+.RData_backup*

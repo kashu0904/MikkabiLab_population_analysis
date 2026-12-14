@@ -1,0 +1,112 @@
+# ============================================================
+# export_profiles.yml
+# 40代工程でCSV/RDSを書き出すための設定ファイルです。
+#
+# 重要:
+#   - 高齢化率・平均年齢などの計算方法はここではなく metadata/indicator_definitions.R で管理します。
+#   - このファイルは『どのテーブルを、どの列で、どの形式で書き出すか』だけを決めます。
+#   - known_area_set_changes.csv に該当する町字・地区の扱いは known_area_change_handling で制御します。
+# ============================================================
+
+profiles:
+
+  # ------------------------------------------------------------
+  # 人口: 単歳人口。地区全体と地区内町字を同じファイルに入れる。
+  # ------------------------------------------------------------
+  population_age1_by_district:
+    enabled: true
+    source_table: "mart_population_age1_observed"
+    split_by: "export_district_name"
+    output_formats: ["csv", "rds"]
+
+    # include_rows:
+    #   district_total = 地区全体行。area_level が district の行。
+    #   member_area    = 地区内町字行。area_level が aza 等の行。
+    include_rows: ["district_total", "member_area"]
+
+    # include_sexes:
+    #   totalだけなら軽量。male/femaleも入れれば人口ピラミッド等に使いやすい。
+    include_sexes: ["total", "male", "female"]
+
+    known_area_change_handling:
+      # mode:
+      #   strict:
+      #     33工程で書き出し判断が必要とされた町字・地区が含まれ、
+      #     export_area_treatment_rules.csv に明示ルールがない場合は停止する。本番向き。
+      #
+      #   observed_only:
+      #     元データ上の地区所属のまま出力する。マーキング対象はログに残す。確認・試作向き。
+      #
+      #   apply_export_rules:
+      #     export_area_treatment_rules.csv に書いたルールだけを出力時に適用する。実運用向き。
+      mode: "observed_only"
+      treatment_rules_file: "metadata/export_area_treatment_rules.csv"
+      stop_if_unresolved: true
+      write_treatment_log: true
+
+    columns:
+      - dataset_run_id
+      - yyyy_mm
+      - date
+      - export_district_name
+      - area_role
+      - area_level
+      - area_sort_order
+      - area_id
+      - area_name_canonical
+      - area_display_name
+      - observed_district_name
+      - sex
+      - age
+      - age_label
+      - age_is_open_end
+      - population
+      - population_status
+
+  # ------------------------------------------------------------
+  # 指標: 高齢化率・平均年齢等。人口ファイルとは分離する。
+  # ------------------------------------------------------------
+  indicators_by_district:
+    enabled: true
+    source_table: "mart_population_indicators_observed"
+    split_by: "export_district_name"
+    output_formats: ["csv", "rds"]
+    include_rows: ["district_total", "member_area"]
+    include_sexes: ["total"]
+
+    known_area_change_handling:
+      mode: "observed_only"
+      treatment_rules_file: "metadata/export_area_treatment_rules.csv"
+      stop_if_unresolved: true
+      write_treatment_log: true
+
+    columns:
+      - dataset_run_id
+      - yyyy_mm
+      - date
+      - export_district_name
+      - area_role
+      - area_level
+      - area_sort_order
+      - area_id
+      - area_name_canonical
+      - area_display_name
+      - observed_district_name
+      - sex
+      - total_population
+      - age_0_14_population
+      - age_15_64_population
+      - age_65_plus_population
+      - age_75_plus_population
+      - aging_rate
+      - child_rate
+      - working_age_rate
+      - late_stage_elderly_rate
+      - dependency_ratio
+      - child_dependency_ratio
+      - old_age_dependency_ratio
+      - average_age
+      - average_age_method
+      - open_end_age_assumption
+      - suppressed_cell_count
+      - indicator_definition_sha256

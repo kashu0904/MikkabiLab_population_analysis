@@ -1,52 +1,12 @@
-
-## main_plot.R (メインスクリプト)
-#----------------------------------------
-# ★★★ 地域指定 ★★★
-area_name <- "mikkabi"  
-# mikkabi, hosoe, inasa などに変えるだけ
-#----------------------------------------
-
-# ❶ 共通処理読み込み
-source("C:/Users/pirat/Documents/mikkabi_population_analysis/lib/plot_population_by_area_common.R")
-
-# ❷ カスタムスケール上書き（関数 apply_custom_scales を利用）
-custom_overrides <- list(
-  "三ヶ日地区"    = list(total   = list(breaks=seq(0,16000,length=9), limits=c(0,16000))),
-  "三ヶ日町宇志"  = list(age0004 = list(breaks=seq(0,400, length=9), limits=c(0,400))),
-  "三ヶ日町鵺代"    = list(total   = list(breaks=seq(0,800, length=9), limits=c(0,800))),
-  "三ヶ日町下尾奈"  = list(total   = list(breaks=seq(0,1100,length=12),limits=c(0,1100)))
-)
-apply_custom_scales(custom_overrides)
-all_plots <- setNames(lapply(NAMES_area, plot_for_area), NAMES_area)
-NAMES_area
-#----------------------------------------
-area1 <- "三ヶ日地区"　# 全体
-#----------------------------------------
-#「0〜4歳」グラフを表示
-print(all_plots[[area1]]$p1)
-#「0〜14歳」グラフを表示
-print(all_plots[[area1]]$p2)
-#「15〜64歳」グラフを表示
-print(all_plots[[area1]]$p3)
-#「65歳以上」グラフを表示
-print(all_plots[[area1]]$p4)
-#「総人口」グラフを表示
-print(all_plots[[area1]]$p5)
-#「高齢化率の推移」グラフを表示
-print(all_plots[[area1]]$p6)
-
-#----------------------------------------
-area2 <- "三ヶ日町鵺代"　# 全体
-#----------------------------------------
-#「0〜4歳」グラフを表示
-print(all_plots[[area2]]$p1)
-#「0〜14歳」グラフを表示
-print(all_plots[[area2]]$p2)
-#「15〜64歳」グラフを表示
-print(all_plots[[area2]]$p3)
-#「65歳以上」グラフを表示
-print(all_plots[[area2]]$p4)
-#「総人口」グラフを表示
-print(all_plots[[area2]]$p5)
-#「高齢化率の推移」グラフを表示
-print(all_plots[[area2]]$p6)
+# 互換入口。実装は population_pipeline/ 配下にあります。
+(function(target) {
+  files <- unlist(lapply(rev(sys.frames()), function(frame) frame$ofile), use.names = FALSE)
+  args <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  paths <- c(files, args)
+  root <- if (length(paths)) dirname(normalizePath(paths[1L], winslash = "/", mustWork = FALSE)) else getwd()
+  marker <- file.path("population_pipeline", "runtime.R")
+  while (!file.exists(file.path(root, marker)) && dirname(root) != root) root <- dirname(root)
+  if (!file.exists(file.path(root, marker))) stop("Cannot locate population_pipeline from this entry point.")
+  result <- source(file.path(root, "population_pipeline/legacy_excel/analysis/main_plot.R"), encoding = "UTF-8", local = target)
+  if (result$visible) result$value else invisible(result$value)
+})(environment())

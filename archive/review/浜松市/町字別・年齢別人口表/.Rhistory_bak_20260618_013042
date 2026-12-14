@@ -1,0 +1,512 @@
+invalid_control_totals <- find_invalid_population(excel_control_totals, "excel_control_totals")
+}
+} else {
+invalid_population_long <- empty_df(c("table_name", population_cols, "issue"))
+invalid_population_observed <- empty_df(c("table_name", population_cols, "issue"))
+invalid_control_totals <- empty_df(c("table_name", control_total_cols, "issue"))
+}
+duplicate_population_keys <- if (isTRUE(RUN_DUPLICATE_POPULATION_KEY_CHECK)) {
+if (isTRUE(STREAM_POPULATION_TABLES_TO_DUCKDB) && !isTRUE(KEEP_POPULATION_TABLES_IN_MEMORY)) db_read_duplicate_population_keys(db_con) else find_duplicate_keys(population_long)
+} else {
+empty_df(c("yyyy_mm", "source_era_dir", "source_admin_area_name", "area_name", "area_level", "district_name", "sex", "age", "n"))
+}
+invalid_population_values <- safe_rbind_union(list(invalid_population_long, invalid_population_observed, invalid_control_totals))
+unknown_area_levels <- if (nrow(block_manifest) == 0) block_manifest else block_manifest[!is.na(block_manifest$area_level) & block_manifest$area_level == "unknown", , drop = FALSE]
+block_header_mismatches <- if (nrow(block_manifest) == 0) block_manifest else block_manifest[
+!is.na(block_manifest$is_first_block) &
+block_manifest$is_first_block == "TRUE" &
+!is.na(block_manifest$first_block_matches_workbook_area) &
+block_manifest$first_block_matches_workbook_area != "TRUE",
+, drop = FALSE
+]
+empty_block_between_parsed_blocks <- if (nrow(block_candidate_manifest) == 0) block_candidate_manifest else block_candidate_manifest[
+!is.na(block_candidate_manifest$warning) &
+block_candidate_manifest$warning == "empty_block_between_parsed_blocks",
+, drop = FALSE
+]
+# 重い整合性検証
+# v1.5:
+#   STREAM_POPULATION_TABLES_TO_DUCKDB=TRUE かつ KEEP_POPULATION_TABLES_IN_MEMORY=FALSE の場合、
+#   population_observed_long / excel_control_totals を dbReadTable() でRへ全量読み戻さない。
+#   canonical行だけを保持する population_long と excel_control_totals をDuckDB SQLで照合する。
+#   非STREAM運用・メモリ保持運用では、従来のR関数をそのまま使う。
+single_age_sex_sum_check <- if (isTRUE(RUN_SINGLE_AGE_SEX_SUM_CHECK)) {
+if (isTRUE(STREAM_POPULATION_TABLES_TO_DUCKDB) && !isTRUE(KEEP_POPULATION_TABLES_IN_MEMORY)) {
+check_single_age_sex_sum_db(db_con, "population_long")
+} else {
+check_single_age_sex_sum(population_observed_long)
+}
+} else {
+check_single_age_sex_sum(empty_df(population_cols))
+}
+single_age_sex_sum_mismatches <- if (nrow(single_age_sex_sum_check) == 0) single_age_sex_sum_check else single_age_sex_sum_check[
+!is.na(single_age_sex_sum_check$status) & single_age_sex_sum_check$status == "NG",
+, drop = FALSE
+]
+control_total_check <- if (isTRUE(RUN_CONTROL_TOTAL_CHECK)) {
+if (isTRUE(STREAM_POPULATION_TABLES_TO_DUCKDB) && !isTRUE(KEEP_POPULATION_TABLES_IN_MEMORY)) {
+check_control_totals_db(db_con, "population_long", "excel_control_totals")
+} else {
+check_control_totals(population_observed_long, excel_control_totals)
+}
+} else {
+check_control_totals(empty_df(population_cols), empty_df(control_total_cols))
+}
+control_total_mismatches <- if (nrow(control_total_check) == 0) control_total_check else control_total_check[
+!is.na(control_total_check$status) & control_total_check$status == "NG",
+, drop = FALSE
+]
+if (isTRUE(RUN_SUPPRESSION_AUDIT)) {
+suppression_area_links <- build_suppression_links(block_manifest)
+suppression_link_warnings <- if (nrow(suppression_area_links) == 0) suppression_area_links else suppression_area_links[
+!is.na(suppression_area_links$link_status) & suppression_area_links$link_status != "paired",
+, drop = FALSE
+]
+suppression_link_warnings <- filter_known_admin_suppression_issues(suppression_link_warnings)
+if (isTRUE(STREAM_POPULATION_TABLES_TO_DUCKDB) && !isTRUE(KEEP_POPULATION_TABLES_IN_MEMORY)) {
+suppression_value_table <- if (isTRUE(WRITE_POPULATION_OBSERVED_LONG_TO_DUCKDB)) "population_observed_long" else "population_long"
+suppressed_marked_non_x_values <- db_read_population_subset(db_con, suppression_value_table, "suppression_role = 'suppressed_source' AND population_status <> 'suppressed_x'", empty_df(population_cols))
+receiver_marked_suppressed_x_values <- db_read_population_subset(db_con, suppression_value_table, "suppression_role = 'aggregation_receiver' AND population_status = 'suppressed_x'", empty_df(population_cols))
+} else {
+suppressed_marked_non_x_values <- if (nrow(population_observed_long) == 0) population_observed_long else population_observed_long[
+!is.na(population_observed_long$suppression_role) &
+population_observed_long$suppression_role == "suppressed_source" &
+!is.na(population_observed_long$population_status) &
+population_observed_long$population_status != "suppressed_x",
+, drop = FALSE
+]
+receiver_marked_suppressed_x_values <- if (nrow(population_observed_long) == 0) population_observed_long else population_observed_long[
+!is.na(population_observed_long$suppression_role) &
+population_observed_long$suppression_role == "aggregation_receiver" &
+!is.na(population_observed_long$population_status) &
+population_observed_long$population_status == "suppressed_x",
+, drop = FALSE
+]
+}
+suppressed_marked_non_x_values <- filter_known_admin_suppression_issues(suppressed_marked_non_x_values)
+receiver_marked_suppressed_x_values <- filter_known_admin_suppression_issues(receiver_marked_suppressed_x_values)
+unknown_suppression_marker <- if (nrow(block_manifest) == 0) block_manifest else block_manifest[!is.na(block_manifest$suppression_marker) & !(block_manifest$suppression_marker %in% c("*", "@")), , drop = FALSE]
+} else {
+suppression_area_links <- build_suppression_links(block_manifest[0, , drop = FALSE])
+suppression_link_warnings <- suppression_area_links
+suppressed_marked_non_x_values <- population_observed_long[0, , drop = FALSE]
+receiver_marked_suppressed_x_values <- population_observed_long[0, , drop = FALSE]
+unknown_suppression_marker <- block_manifest[0, , drop = FALSE]
+}
+if (isTRUE(RUN_AREA_AUDIT)) {
+area_audits <- build_area_audits(block_manifest, block_candidate_manifest)
+} else {
+area_audits <- build_area_audits(block_manifest[0, , drop = FALSE], block_candidate_manifest[0, , drop = FALSE])
+}
+block_count_by_sheet <- area_audits$block_count_by_sheet
+area_presence_by_sheet <- area_audits$area_presence_by_sheet
+area_set_changes <- area_audits$area_set_changes
+area_set_changes_classified <- classify_area_set_changes(area_set_changes, AREA_SET_CHANGE_RULES)
+area_set_changes_unclassified <- if (nrow(area_set_changes_classified) == 0) area_set_changes_classified else area_set_changes_classified[area_set_changes_classified$is_classified != "TRUE", , drop = FALSE]
+area_set_changes_review_template <- make_area_set_change_review_template(area_set_changes_unclassified)
+area_order_changes <- area_audits$area_order_changes
+area_name_variants_by_key <- area_audits$area_name_variants_by_key
+# 秘匿処理は必ずmessageに残す。
+if (nrow(suppression_area_links) > 0) {
+message("============================================================")
+message("秘匿措置を検出しました")
+message("秘匿グループ数: ", nrow(suppression_area_links))
+message("秘匿側エリア数合計: ", sum(as.integer(suppression_area_links$n_suppressed_sources), na.rm = TRUE))
+message("合算先エリア数合計: ", sum(as.integer(suppression_area_links$n_receivers), na.rm = TRUE))
+show_n <- if (is.finite(SUPPRESSION_MESSAGE_MAX)) min(nrow(suppression_area_links), SUPPRESSION_MESSAGE_MAX) else nrow(suppression_area_links)
+show_n <- as.integer(show_n)
+for (mi in seq_len(show_n)) {
+message(sprintf(
+"秘匿 %s %s group=%s | 秘匿側=%s | 合算先=%s | status=%s",
+suppression_area_links$source_workbook[mi],
+suppression_area_links$source_sheet[mi],
+suppression_area_links$suppression_group_id[mi],
+suppression_area_links$suppressed_area_names[mi],
+suppression_area_links$receiver_area_names[mi],
+suppression_area_links$link_status[mi]
+))
+}
+if (show_n < nrow(suppression_area_links)) {
+message(sprintf("秘匿message表示は先頭%d件までです。全件は audit/suppression_area_links.csv を確認してください。", show_n))
+}
+message("============================================================")
+} else {
+message("秘匿措置: 検出なし")
+}
+# CSV出力
+write_csv_utf8(parse_errors_df, file.path(audit_dir, "parse_errors.csv"))
+write_csv_utf8(block_candidate_manifest, file.path(audit_dir, "block_candidate_manifest.csv"))
+write_csv_utf8(block_manifest, file.path(audit_dir, "block_manifest.csv"))
+write_csv_utf8(block_count_by_sheet, file.path(audit_dir, "block_count_by_sheet.csv"))
+write_csv_utf8(area_presence_by_sheet, file.path(audit_dir, "area_presence_by_sheet.csv"))
+write_csv_utf8(area_set_changes, file.path(audit_dir, "area_set_changes.csv"))
+write_csv_utf8(AREA_SET_CHANGE_RULES, file.path(audit_dir, "known_area_set_changes_used.csv"))
+write_csv_utf8(area_set_changes_classified, file.path(audit_dir, "area_set_changes_classified.csv"))
+write_csv_utf8(area_set_changes_unclassified, file.path(audit_dir, "area_set_changes_unclassified.csv"))
+write_csv_utf8(area_set_changes_review_template, file.path(audit_dir, "area_set_changes_review_template.csv"))
+write_csv_utf8(area_order_changes, file.path(audit_dir, "area_order_changes.csv"))
+write_csv_utf8(area_name_variants_by_key, file.path(audit_dir, "area_name_variants_by_key.csv"))
+write_csv_utf8(empty_block_between_parsed_blocks, file.path(audit_dir, "empty_block_between_parsed_blocks.csv"))
+write_csv_utf8(unknown_area_levels, file.path(audit_dir, "unknown_area_levels.csv"))
+write_csv_utf8(block_header_mismatches, file.path(audit_dir, "block_header_mismatches.csv"))
+write_csv_utf8(duplicate_population_keys, file.path(audit_dir, "duplicate_population_keys.csv"))
+write_csv_utf8(invalid_population_values, file.path(audit_dir, "invalid_population_values.csv"))
+write_csv_utf8(single_age_sex_sum_check, file.path(audit_dir, "single_age_sex_sum_check.csv"))
+write_csv_utf8(single_age_sex_sum_mismatches, file.path(audit_dir, "single_age_sex_sum_mismatches.csv"))
+write_csv_utf8(control_total_check, file.path(audit_dir, "control_total_check.csv"))
+write_csv_utf8(control_total_mismatches, file.path(audit_dir, "control_total_mismatches.csv"))
+write_csv_utf8(suppression_area_links, file.path(audit_dir, "suppression_area_links.csv"))
+write_csv_utf8(suppression_link_warnings, file.path(audit_dir, "suppression_link_warnings.csv"))
+write_csv_utf8(suppressed_marked_non_x_values, file.path(audit_dir, "suppressed_marked_non_x_values.csv"))
+write_csv_utf8(receiver_marked_suppressed_x_values, file.path(audit_dir, "receiver_marked_suppressed_x_values.csv"))
+write_csv_utf8(unknown_suppression_marker, file.path(audit_dir, "unknown_suppression_marker.csv"))
+write_csv_utf8(KNOWN_ADMIN_SUPPRESSION_ISSUES, file.path(audit_dir, "known_admin_suppression_issues.csv"))
+write_csv_utf8(KNOWN_SUPPRESSION_ROLE_REVERSALS, file.path(audit_dir, "known_suppression_role_reversals.csv"))
+write_csv_utf8(known_suppression_role_reversals_applied, file.path(audit_dir, "known_suppression_role_reversals_applied.csv"))
+write_csv_utf8(KNOWN_POPULATION_CELL_CORRECTIONS, file.path(audit_dir, "known_population_cell_corrections.csv"))
+write_csv_utf8(known_population_cell_corrections_applied, file.path(audit_dir, "known_population_cell_corrections_applied.csv"))
+write_csv_utf8(KNOWN_EXTRA_ROW_AFTER_FIRST_HEADER_SHEETS, file.path(audit_dir, "known_structure_exceptions.csv"))
+write_csv_utf8(sheet_parse_timing, file.path(audit_dir, "sheet_parse_timing.csv"))
+write_csv_utf8(workbook_parse_timing, file.path(audit_dir, "workbook_parse_timing.csv"))
+if (isTRUE(EXPORT_LARGE_CSV) && !isTRUE(STREAM_POPULATION_TABLES_TO_DUCKDB)) {
+write_csv_utf8(population_long, file.path(exports_dir, "population_long.csv"))
+write_csv_utf8(population_observed_long, file.path(exports_dir, "population_observed_long.csv"))
+write_csv_utf8(excel_control_totals, file.path(exports_dir, "excel_control_totals.csv"))
+}
+write_csv_utf8(area_master, file.path(exports_dir, "area_master.csv"))
+# エイリアスルール雛形。
+# area_name_variants_by_key.csv を確認し、必要なものだけ
+# metadata/area_name_alias_rules.csv へ転記する。
+#
+# 重要:
+#   area_name_variants_by_key.csv は area_compare_key + area_level 単位で作成している。
+#   そのため、テンプレート側にも area_level を残す。
+#   これにより、「中瀬地区」(district) と「中瀬」(aza) のような
+#   階層違いの同名地域を、エイリアス候補として誤処理しにくくなる。
+alias_template_cols <- c(
+"raw_area_name",
+"area_level",
+"area_compare_key",
+"canonical_area_name",
+"note"
+)
+alias_template <- if (nrow(area_name_variants_by_key) == 0) {
+empty_df(alias_template_cols)
+} else {
+alias_rows <- list()
+alias_n <- 0L
+for (ii in seq_len(nrow(area_name_variants_by_key))) {
+names_i <- unlist(strsplit(area_name_variants_by_key$observed_area_names[ii], " \\| "))
+names_i <- trimws(names_i)
+names_i <- names_i[names_i != ""]
+for (nm in names_i) {
+alias_n <- alias_n + 1L
+alias_rows[[alias_n]] <- data.frame(
+raw_area_name = nm,
+area_level = area_name_variants_by_key$area_level[ii],
+area_compare_key = area_name_variants_by_key$area_compare_key[ii],
+canonical_area_name = "",
+note = "area_name_variants_by_key.csvを確認して手動入力。area_levelが異なるものは原則alias化しない。",
+stringsAsFactors = FALSE
+)
+}
+}
+tmp <- safe_rbind(alias_rows, alias_template_cols)
+# 同じ地域名でも district / aza が違えば別物として残す。
+# raw_area_name だけで重複除去しない。
+dup_key <- paste(tmp$raw_area_name, tmp$area_level, tmp$area_compare_key, sep = "\r")
+tmp <- tmp[!duplicated(dup_key), , drop = FALSE]
+tmp
+}
+write_csv_utf8(alias_template, file.path(audit_dir, "area_name_alias_rule_template.csv"))
+# STOP判定
+if (STOP_IF_PARSE_ERRORS && nrow(parse_errors_df) > 0) stop("31工程: parse_errors.csv に記録される読み取り・解析エラーが発生しました。", call. = FALSE)
+if (STOP_IF_NO_OUTPUT_ROWS && population_long_row_count == 0) stop("31工程: population_long が0行です。抽出条件または20工程出力を確認してください。", call. = FALSE)
+if (STOP_IF_DUPLICATE_POPULATION_KEYS && nrow(duplicate_population_keys) > 0) stop("31工程: duplicate_population_keys.csv に重複キーがあります。", call. = FALSE)
+if (STOP_IF_INVALID_POPULATION_VALUES && nrow(invalid_population_values) > 0) stop("31工程: invalid_population_values.csv に人口値異常があります。x は秘匿として許容されますが、欠損・非数値・負数は止めます。", call. = FALSE)
+if (STOP_IF_UNKNOWN_AREA_LEVEL && nrow(unknown_area_levels) > 0) stop("31工程: unknown_area_levels.csv に階層不明の地域があります。", call. = FALSE)
+if (STOP_IF_BLOCK_HEADER_MISMATCH && nrow(block_header_mismatches) > 0) stop("31工程: block_header_mismatches.csv にブック名と先頭ブロック名の不一致があります。", call. = FALSE)
+if (STOP_IF_EMPTY_BLOCK_BETWEEN_PARSED_BLOCKS && nrow(empty_block_between_parsed_blocks) > 0) stop("31工程: empty_block_between_parsed_blocks.csv にparsedブロック間の空ブロックがあります。表構造崩れの可能性があります。", call. = FALSE)
+if (STOP_IF_SINGLE_AGE_SEX_SUM_MISMATCH && nrow(single_age_sex_sum_mismatches) > 0) stop("31工程: single_age_sex_sum_mismatches.csv に単歳 total と male+female の不一致があります。x秘匿行はSKIPPED扱いです。", call. = FALSE)
+if (STOP_IF_CONTROL_TOTAL_MISMATCH && nrow(control_total_mismatches) > 0) stop("31工程: control_total_mismatches.csv に単歳合算とExcel統制合計の不一致があります。x秘匿を含むものはSKIPPED扱いです。", call. = FALSE)
+if (STOP_IF_SUPPRESSION_LINK_BROKEN && nrow(suppression_link_warnings) > 0) stop("31工程: suppression_link_warnings.csv に秘匿リンクの確認事項があります。", call. = FALSE)
+if (STOP_IF_SUPPRESSED_MARKED_AREA_HAS_NON_X_VALUES && nrow(suppressed_marked_non_x_values) > 0) stop("31工程: *番号の秘匿側エリアにx以外の人口値があります。suppressed_marked_non_x_values.csv を確認してください。", call. = FALSE)
+if (STOP_IF_RECEIVER_MARKED_AREA_HAS_SUPPRESSED_X && nrow(receiver_marked_suppressed_x_values) > 0) stop("31工程: @番号の合算先エリアにx値があります。receiver_marked_suppressed_x_values.csv を確認してください。", call. = FALSE)
+if (STOP_IF_UNKNOWN_SUPPRESSION_MARKER && nrow(unknown_suppression_marker) > 0) stop("31工程: unknown_suppression_marker.csv に想定外の秘匿マーカーがあります。", call. = FALSE)
+if (STOP_IF_AREA_SET_CHANGED && nrow(area_set_changes) > 0) stop("31工程: area_set_changes.csv に最新シート基準との地域集合差分があります。", call. = FALSE)
+if (STOP_IF_UNCLASSIFIED_AREA_SET_CHANGES && nrow(area_set_changes_unclassified) > 0) stop("31工程: area_set_changes_unclassified.csv に未分類の町字集合差分があります。metadata/known_area_set_changes.csv へ既知変遷として登録してください。", call. = FALSE)
+if (STOP_IF_AREA_ORDER_CHANGED && nrow(area_order_changes) > 0) stop("31工程: area_order_changes.csv に地域並び順の変化があります。", call. = FALSE)
+# DuckDB最終化
+# 人口3テーブルは STREAM_POPULATION_TABLES_TO_DUCKDB=TRUE の場合、処理中に追記済み。
+# それ以外の監査テーブルはここで一括格納する。
+if (!isTRUE(STREAM_POPULATION_TABLES_TO_DUCKDB)) {
+DBI::dbWriteTable(db_con, "population_long", population_long, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "population_observed_long", population_observed_long, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "excel_control_totals", excel_control_totals, overwrite = TRUE)
+} else {
+db_ensure_table(db_con, "population_long", empty_df(population_cols))
+db_ensure_table(db_con, "population_observed_long", empty_df(population_cols))
+db_ensure_table(db_con, "excel_control_totals", empty_df(control_total_cols))
+}
+DBI::dbWriteTable(db_con, "area_master", area_master, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "input_workbook_inventory", workbook_manifest, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "block_candidate_manifest", block_candidate_manifest, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "block_manifest", block_manifest, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "single_age_sex_sum_check", single_age_sex_sum_check, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "control_total_check", control_total_check, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "suppression_area_links", suppression_area_links, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "area_set_changes", area_set_changes, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "known_area_set_changes_used", AREA_SET_CHANGE_RULES, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "area_set_changes_classified", area_set_changes_classified, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "area_set_changes_unclassified", area_set_changes_unclassified, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "area_order_changes", area_order_changes, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "duplicate_population_keys", duplicate_population_keys, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "invalid_population_values", invalid_population_values, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "known_suppression_role_reversals_applied", known_suppression_role_reversals_applied, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "known_population_cell_corrections_applied", known_population_cell_corrections_applied, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "sheet_parse_timing", sheet_parse_timing, overwrite = TRUE)
+DBI::dbWriteTable(db_con, "workbook_parse_timing", workbook_parse_timing, overwrite = TRUE)
+population_long_row_count <- db_table_nrows(db_con, "population_long")
+population_observed_long_row_count <- db_table_nrows(db_con, "population_observed_long")
+excel_control_totals_row_count <- db_table_nrows(db_con, "excel_control_totals")
+try(DBI::dbDisconnect(db_con, shutdown = TRUE), silent = TRUE)
+candidate_sha256 <- sha256_file(candidate_duckdb)
+validation_summary <- data.frame(
+item = c(
+"input_workbooks", "population_long_rows", "population_observed_long_rows", "excel_control_total_rows",
+"parse_errors", "duplicate_population_keys", "invalid_population_values", "unknown_area_levels",
+"block_header_mismatches", "empty_block_between_parsed_blocks", "single_age_sex_sum_mismatches", "control_total_mismatches",
+"suppression_groups", "suppression_link_warnings", "suppressed_marked_non_x_values", "receiver_marked_suppressed_x_values", "known_admin_suppression_issues", "known_population_cell_corrections_applied",
+"area_set_changes", "area_set_changes_classified", "area_set_changes_unclassified", "area_order_changes", "area_name_variants_by_key"
+),
+count = as.character(c(
+nrow(workbook_manifest), population_long_row_count, population_observed_long_row_count, excel_control_totals_row_count,
+nrow(parse_errors_df), nrow(duplicate_population_keys), nrow(invalid_population_values), nrow(unknown_area_levels),
+nrow(block_header_mismatches), nrow(empty_block_between_parsed_blocks), nrow(single_age_sex_sum_mismatches), nrow(control_total_mismatches),
+nrow(suppression_area_links), nrow(suppression_link_warnings), nrow(suppressed_marked_non_x_values), nrow(receiver_marked_suppressed_x_values), nrow(KNOWN_ADMIN_SUPPRESSION_ISSUES), nrow(known_population_cell_corrections_applied),
+nrow(area_set_changes), sum(area_set_changes_classified$is_classified == "TRUE", na.rm = TRUE), nrow(area_set_changes_unclassified), nrow(area_order_changes), nrow(area_name_variants_by_key)
+)),
+stringsAsFactors = FALSE
+)
+write_csv_utf8(validation_summary, file.path(audit_dir, "validation_summary.csv"))
+process_manifest <- list(
+process = list(
+step_no = "31",
+step_name = "build_population_duckdb_from_cache",
+run_id = run_id,
+executed_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
+project_root = norm_path(PROJECT_ROOT),
+script_path = if (!is.na(SCRIPT_PATH)) norm_path(SCRIPT_PATH) else NA_character_,
+script_sha256 = script_sha256(SCRIPT_PATH),
+input_30_cache_run_dir = norm_path(CACHE_RUN_DIR),
+input_30_cache_process_manifest = norm_path(file.path(CACHE_RUN_DIR, "process_manifest.json")),
+input_30_cache_process_manifest_sha256 = sha256_file(file.path(CACHE_RUN_DIR, "process_manifest.json")),
+output_run_dir = norm_path(run_root),
+candidate_duckdb = norm_path(candidate_duckdb),
+candidate_duckdb_sha256 = candidate_sha256,
+status = "candidate_created"
+),
+extraction_design = list(
+canonical_data = "population_long contains only single-age population rows, with sex in total/male/female.",
+control_totals = "Excel 5-year groups, age-3 groups, and all-total are extracted only when EXTRACT_EXCEL_CONTROL_TOTALS is TRUE; otherwise excel_control_totals remains an empty audit table.",
+sex_column_rule = "value_col = total_col + offset; total=0, male=1, female=2.",
+suppression_policy = "x/X/fullwidth x values are stored as suppressed_x, not zero. *N and @N are important disclosure-control markers, not mere name variations.",
+area_name_policy = "Known district/aza orthographic variants are normalized: ケ/ヶ for known place-name elements, 塚/塚, 東地区->アクト地区, 吉野地区->花川地区, and 総合事務所付き地区 headers. Raw strings remain in area_name_raw/area_name_clean.",
+header_search_cols = paste(HEADER_SEARCH_COLS, collapse = ","),
+col7_date_note_policy = "When column 7 is used as an area-name candidate, remove only numeric-year Heisei/Reiwa date notes like 令和2年4月1日 現在 or 平成31年4月1日 現在. 元年 is intentionally not removed.",
+known_structure_exception_policy = "32_アクト地区.xlsx/2020-04 and 42_萩丘地区.xlsx/2020-04 have one visually confirmed extra row between row 1 and row 2; handled by preserving first header row and shifting data rows/block starts as documented.",
+known_population_cell_correction_policy = "42_萩丘地区.xlsx/2014-04/泉町*2/104歳以上/female の0は原本目視確認に基づきxとして扱い、適用実績をCSVへ出力する。",
+max_col_read = EXTRACT_MAX_COL
+),
+stop_settings = list(
+STOP_IF_INPUT_RUN_NOT_FOUND = STOP_IF_INPUT_RUN_NOT_FOUND,
+STOP_IF_MANIFEST_MISSING = STOP_IF_MANIFEST_MISSING,
+STOP_IF_PARSE_ERRORS = STOP_IF_PARSE_ERRORS,
+STOP_IF_DUPLICATE_POPULATION_KEYS = STOP_IF_DUPLICATE_POPULATION_KEYS,
+STOP_IF_INVALID_POPULATION_VALUES = STOP_IF_INVALID_POPULATION_VALUES,
+STOP_IF_NO_OUTPUT_ROWS = STOP_IF_NO_OUTPUT_ROWS,
+STOP_IF_UNKNOWN_AREA_LEVEL = STOP_IF_UNKNOWN_AREA_LEVEL,
+STOP_IF_BLOCK_HEADER_MISMATCH = STOP_IF_BLOCK_HEADER_MISMATCH,
+STOP_IF_SINGLE_AGE_SEX_SUM_MISMATCH = STOP_IF_SINGLE_AGE_SEX_SUM_MISMATCH,
+STOP_IF_CONTROL_TOTAL_MISMATCH = STOP_IF_CONTROL_TOTAL_MISMATCH,
+STOP_IF_EMPTY_BLOCK_BETWEEN_PARSED_BLOCKS = STOP_IF_EMPTY_BLOCK_BETWEEN_PARSED_BLOCKS,
+STOP_IF_SUPPRESSION_LINK_BROKEN = STOP_IF_SUPPRESSION_LINK_BROKEN,
+STOP_IF_SUPPRESSED_MARKED_AREA_HAS_NON_X_VALUES = STOP_IF_SUPPRESSED_MARKED_AREA_HAS_NON_X_VALUES,
+STOP_IF_RECEIVER_MARKED_AREA_HAS_SUPPRESSED_X = STOP_IF_RECEIVER_MARKED_AREA_HAS_SUPPRESSED_X,
+STOP_IF_UNKNOWN_SUPPRESSION_MARKER = STOP_IF_UNKNOWN_SUPPRESSION_MARKER,
+STOP_IF_AREA_SET_CHANGED = STOP_IF_AREA_SET_CHANGED,
+STOP_IF_UNCLASSIFIED_AREA_SET_CHANGES = STOP_IF_UNCLASSIFIED_AREA_SET_CHANGES,
+STOP_IF_AREA_ORDER_CHANGED = STOP_IF_AREA_ORDER_CHANGED
+),
+audit_run_settings = list(
+RUN_SINGLE_AGE_SEX_SUM_CHECK = RUN_SINGLE_AGE_SEX_SUM_CHECK,
+RUN_CONTROL_TOTAL_CHECK = RUN_CONTROL_TOTAL_CHECK,
+RUN_SUPPRESSION_AUDIT = RUN_SUPPRESSION_AUDIT,
+RUN_AREA_AUDIT = RUN_AREA_AUDIT,
+EXTRACT_EXCEL_CONTROL_TOTALS = EXTRACT_EXCEL_CONTROL_TOTALS,
+EXPORT_LARGE_CSV = EXPORT_LARGE_CSV,
+STREAM_POPULATION_TABLES_TO_DUCKDB = STREAM_POPULATION_TABLES_TO_DUCKDB,
+KEEP_POPULATION_TABLES_IN_MEMORY = KEEP_POPULATION_TABLES_IN_MEMORY,
+WRITE_PARTIAL_AUDIT = WRITE_PARTIAL_AUDIT,
+WRITE_POPULATION_OBSERVED_LONG_TO_DUCKDB = WRITE_POPULATION_OBSERVED_LONG_TO_DUCKDB,
+RUN_INVALID_POPULATION_VALUE_CHECK = RUN_INVALID_POPULATION_VALUE_CHECK,
+RUN_DUPLICATE_POPULATION_KEY_CHECK = RUN_DUPLICATE_POPULATION_KEY_CHECK
+),
+performance_settings = list(
+workbook_read_strategy = "read one RDS cache per workbook created by step 30; each sheet is a character matrix",
+population_write_strategy = if (isTRUE(STREAM_POPULATION_TABLES_TO_DUCKDB)) paste0("buffer population tables and append to DuckDB every ", POPULATION_DB_FLUSH_EVERY_WORKBOOKS, " workbook(s)") else "build population tables in R memory and write at end",
+partial_audit_strategy = if (isTRUE(WRITE_PARTIAL_AUDIT)) paste0("append partial audit CSV every ", PARTIAL_AUDIT_FLUSH_EVERY_WORKBOOKS, " workbook(s) and update checkpoint after each workbook") else "write final audit only",
+PROGRESS_EVERY_WORKBOOKS = PROGRESS_EVERY_WORKBOOKS,
+VERBOSE_SHEET_PROGRESS = VERBOSE_SHEET_PROGRESS,
+SUPPRESSION_MESSAGE_MAX = SUPPRESSION_MESSAGE_MAX,
+timing_columns = "sheet_parse_timing: rds_load / sheet_get / block_discovery / single_age_extract / control_total_extract / total; workbook_parse_timing: rds_load / parse / duckdb_flush / audit_flush / gc / total"
+),
+outputs = list(duckdb = norm_path(candidate_duckdb), exports_dir = norm_path(exports_dir), audit_dir = norm_path(audit_dir))
+)
+write_json_pretty(process_manifest, file.path(run_root, "process_manifest.json"))
+readme <- c(
+"31工程: build_population_duckdb_from_cache",
+"",
+"この工程は、30工程のRDSキャッシュから単歳・性別別人口を縦持ち化し、candidate DuckDBを作成します。",
+"このDBは最終成果物ではありません。32工程以降の外部検証・内部階層検証・指標検証を通過してからfinal化します。",
+"",
+"B案の採用:",
+"  population_long は単歳×sex(total/male/female)だけを正本データとして保持します。",
+"  Excel上の5歳階級・年齢3区分・総人口は、必要時のみ EXTRACT_EXCEL_CONTROL_TOTALS=TRUE で excel_control_totals として別保存します。",
+"  統制合計は population_long に混ぜません。",
+"",
+"秘匿処理:",
+"  x / X / ｘ / Ｘ は人口秘匿値として population_status=suppressed_x にします。0にはしません。",
+"  *番号 は秘匿側、@番号 は合算先です。全角＠・＊も半角へ正規化して扱います。",
+"  秘匿ペアは audit/suppression_area_links.csv に出力し、messageにも必ず表示します。",
+"  秘匿人口の復元は31工程では行いません。後続工程で別表から総人口だけ補助的に扱います。",
+"",
+"地域名監査:",
+"  既知の基本表記揺れ・旧字体・一部名称変更は31工程内の基本正規化で処理します。追加で確認済みの表記揺れは metadata/area_name_alias_rules.csv に登録し、31工程で canonical_area_name へ統一します。元表記は area_name_raw / area_name_clean に残します。",
+"  例: 三ケ日町○○ -> 三ヶ日町○○、神ケ谷 -> 神ヶ谷、西ケ崎 -> 西ヶ崎、篠ケ瀬 -> 篠ヶ瀬、渡ケ島 -> 渡ヶ島、塚 -> 塚、東地区 -> アクト地区、吉野地区 -> 花川地区。",
+"  西美園/西美薗、東美園/東美薗のような確認済み表記揺れは、metadata/area_name_alias_rules.csv に登録した場合に、31工程で canonical_area_name へ統一します。",
+"  旧市町村系の『○○総合事務所○○地区』ヘッダーは後半の○○地区として扱います。",
+"  未吸収の表記揺れ候補は area_name_variants_by_key.csv / area_set_changes.csv を確認し、必要に応じて metadata/area_name_alias_rules.csv に登録します。",
+"",
+"町字集合差分の管理:",
+"  area_set_changes.csv はエラーではなく、町字新設・廃止・住居表示・地区所属変更・表記揺れ・未分類差分が混ざる監査CSVです。",
+"  metadata/known_area_set_changes.csv に既知変遷を登録すると、31工程は area_set_changes_classified.csv と area_set_changes_unclassified.csv に分けて出力します。",
+"  まず audit/area_set_changes_review_template.csv を確認し、目視確認したものだけ known_area_set_changes.csv に転記してください。",
+"",
+"性能面:",
+"  STREAM_POPULATION_TABLES_TO_DUCKDB=TRUE の場合、人口テーブルは1ブック処理完了ごとにDuckDBへ追記します。",
+"  KEEP_POPULATION_TABLES_IN_MEMORY=FALSE の場合、巨大な population_observed_long / population_long をRメモリに全量保持しません。",
+"  処理途中でも audit/*_partial.csv、audit/workbook_parse_timing_partial.csv、audit/last_processed_checkpoint.json を確認できます。",
+"  output_sheet_manifest.csv をブック単位にsplitして参照し、毎シートごとのdata.frame全体検索を避けています。",
+"  getSheetNames() は原則使わず、20工程のsheet manifestを信頼します。",
+"  Excelは読みません。30工程で作成したブック単位RDSをreadRDS()で読み、各シートのcharacter matrixを処理します。",
+"  30工程のRDSキャッシュは先頭12列に限定しています。地域名ヘッダーは11列目・12列目・7列目の順でブロックごとに探索します。",
+"  audit/sheet_parse_timing.csv でシート単位、audit/workbook_parse_timing.csv でブック単位の rds_load / parse / duckdb_flush / audit_flush / gc / total を確認できます。",
+"",
+"監査優先運用:",
+"  31工程は初期調査段階では抽出後の不一致で原則停止しません。",
+"  不一致・未知地域名・秘匿リンクは audit/*.csv に記録し、既知情報として整理します。",
+"  男女計=男+女、単歳合算=Excel統制合計のような重い整合性検証は、",
+"  初期の全量抽出・地域名揺れ収集段階ではデフォルトOFFです。",
+"  必要な検証段階では RUN_SINGLE_AGE_SEX_SUM_CHECK / RUN_CONTROL_TOTAL_CHECK / EXTRACT_EXCEL_CONTROL_TOTALS を TRUE にしてください。",
+"  RUN_CONTROL_TOTAL_CHECK=TRUE の場合は、EXTRACT_EXCEL_CONTROL_TOTALS=TRUE も必要です。",
+"  v1.5ではSTREAM運用時の重い検証をDuckDB SQLで実行し、巨大テーブルをRへ全量読み戻しません。",
+"  DuckDBを主成果物にする再実行では、巨大CSV出力は EXPORT_LARGE_CSV=FALSE で省略します。"
+)
+write_text_utf8(readme, file.path(run_root, "README_31_build_population_duckdb_from_cache.txt"))
+write_checkpoint(
+checkpoint_path,
+status = "finished",
+run_id = run_id,
+population_long_rows = population_long_row_count,
+population_observed_long_rows = population_observed_long_row_count,
+excel_control_totals_rows = excel_control_totals_row_count,
+candidate_duckdb = norm_path(candidate_duckdb),
+finished_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z")
+)
+build_completion_report <- function() {
+basic_ok <- nrow(parse_errors_df) == 0 &&
+nrow(duplicate_population_keys) == 0 &&
+nrow(invalid_population_values) == 0 &&
+nrow(unknown_area_levels) == 0
+needs_check <- character(0)
+if (nrow(block_header_mismatches) > 0) needs_check <- c(needs_check, "block_header_mismatches.csv")
+if (nrow(empty_block_between_parsed_blocks) > 0) needs_check <- c(needs_check, "empty_block_between_parsed_blocks.csv")
+if (nrow(suppression_link_warnings) > 0) needs_check <- c(needs_check, "suppression_link_warnings.csv")
+if (nrow(suppressed_marked_non_x_values) > 0) needs_check <- c(needs_check, "suppressed_marked_non_x_values.csv")
+if (nrow(receiver_marked_suppressed_x_values) > 0) needs_check <- c(needs_check, "receiver_marked_suppressed_x_values.csv")
+if (nrow(area_set_changes_unclassified) > 0) needs_check <- c(needs_check, "area_set_changes_unclassified.csv")
+if (nrow(area_name_variants_by_key) > 0) needs_check <- c(needs_check, "area_name_variants_by_key.csv")
+needs_check <- unique(needs_check)
+lines <- c(
+"============================================================",
+"31工程 完了レポート",
+"RDSキャッシュから人口DuckDB候補を作成しました。",
+"============================================================",
+"",
+"【0. 出力】",
+paste0("  candidate DuckDB: ", norm_path(candidate_duckdb)),
+paste0("  audit: ", norm_path(audit_dir)),
+paste0("  population_long: ", format(population_long_row_count, big.mark = ","), " 行"),
+"  → age / age_label / age_is_open_end はExcelから読まず、行位置から生成した派生列です。",
+"",
+"【1. 基本検査】",
+paste0("  parse_errors: ", nrow(parse_errors_df), "件"),
+paste0("  duplicate_population_keys: ", nrow(duplicate_population_keys), "件"),
+paste0("  invalid_population_values: ", nrow(invalid_population_values), "件"),
+paste0("  unknown_area_levels: ", nrow(unknown_area_levels), "件"),
+if (basic_ok) "  → 人口データの基本抽出は正常です。" else "  → 基本検査に確認対象があります。audit CSVを確認してください。",
+"",
+"【2. 構造・地域名監査】",
+paste0("  block_header_mismatches: ", nrow(block_header_mismatches), "件"),
+paste0("  empty_block_between_parsed_blocks: ", nrow(empty_block_between_parsed_blocks), "件"),
+paste0("  area_set_changes: ", nrow(area_set_changes), "件"),
+paste0("    - classified: ", sum(area_set_changes_classified$is_classified == "TRUE", na.rm = TRUE), "件"),
+paste0("    - unclassified: ", nrow(area_set_changes_unclassified), "件"),
+paste0("  area_order_changes: ", nrow(area_order_changes), "件"),
+paste0("  area_name_variants_by_key: ", nrow(area_name_variants_by_key), "件"),
+"  → 31工程の基本正規化および metadata/area_name_alias_rules.csv により、以下の名称処理を反映します。",
+"    - ケ/ヶ: 三ケ日→三ヶ日、神ケ谷→神ヶ谷、西ケ崎→西ヶ崎、篠ケ瀬→篠ヶ瀬、渡ケ島→渡ヶ島",
+"    - 旧字体: 塚→塚。富塚、丸塚、海老塚などを吸収",
+"    - 総合事務所付き地区名: ○○総合事務所○○地区→○○地区",
+"    - 名称変更・旧名称: 東地区→アクト地区、吉野地区→花川地区",
+"",
+"【3. 秘匿監査】",
+paste0("  suppression_groups: ", nrow(suppression_area_links), "件"),
+paste0("  suppression_link_warnings: ", nrow(suppression_link_warnings), "件"),
+paste0("  suppressed_marked_non_x_values: ", nrow(suppressed_marked_non_x_values), "件"),
+paste0("  receiver_marked_suppressed_x_values: ", nrow(receiver_marked_suppressed_x_values), "件"),
+paste0("  known_admin_suppression_issues: ", nrow(KNOWN_ADMIN_SUPPRESSION_ISSUES), "件"),
+paste0("  known_suppression_role_reversals_applied: ", nrow(known_suppression_role_reversals_applied), "件"),
+paste0("  known_population_cell_corrections_applied: ", nrow(known_population_cell_corrections_applied), "件"),
+"  → 既知行政疑義は known_admin_suppression_issues.csv に記録し、42_萩丘地区.xlsx / 2014-04 / 泉町*2 の単一セル補正は known_population_cell_corrections_applied.csv に記録しています。",
+"",
+"【4. 実行しなかった重い検証】",
+paste0("  RUN_SINGLE_AGE_SEX_SUM_CHECK: ", RUN_SINGLE_AGE_SEX_SUM_CHECK),
+paste0("  RUN_CONTROL_TOTAL_CHECK: ", RUN_CONTROL_TOTAL_CHECK),
+paste0("  EXTRACT_EXCEL_CONTROL_TOTALS: ", EXTRACT_EXCEL_CONTROL_TOTALS),
+"  → FALSEの場合、男女計=男+女や統制合計との照合は未実行です。0件という意味ではありません。",
+"",
+"【5. 確認が必要なCSV】",
+if (length(needs_check) == 0) "  追加確認が必要な監査CSVはありません。" else paste0("  - ", needs_check),
+"",
+"【6. 主な監査項目の意味】",
+"  parse_errors: RDSキャッシュ内のブック・シートを読み取れなかった件数。0でない場合、そのシートは人口抽出対象から外れている可能性があります。",
+"  duplicate_population_keys: 同じ年月・地域・性別・年齢の人口行が複数作られた件数。0でない場合、同一ブロックの二重読みに近い問題です。",
+"  invalid_population_values: x秘匿以外で、人口値が欠損・非数値・負数・小数などになった件数です。",
+"  unknown_area_levels: 地域名が city / ward / district / aza のどれにも分類できなかった件数です。",
+"  block_header_mismatches: ブック名から期待される地区・市区名と第1ブロックの地域名が一致しない件数です。",
+"  empty_block_between_parsed_blocks: 解析済みブロック間に空ヘッダーが挟まった件数です。末尾の空白ブロックではなく、地域ブロック取り逃がし疑いを示します。",
+"  area_set_changes: 最新シートを基準に、同一ブック内の町字集合が違う件数です。エラーとは限らず、町字新設・廃止・住居表示・表記揺れが混ざります。",
+"  area_set_changes_unclassified: known_area_set_changes.csv で既知化されていない町字集合差分です。今後の目視確認対象です。",
+"  suppression_link_warnings: *番号と@番号の対応が欠ける、または複雑な秘匿グループになっている件数です。",
+"  suppressed_marked_non_x_values: *番号側にxではなく数値が入っている件数です。行政表記ミスまたはロール解釈ミスの疑いです。",
+"  receiver_marked_suppressed_x_values: @番号側にxが入っている件数です。通常解釈と逆の可能性があります。",
+"",
+"============================================================"
+)
+unlist(lines, use.names = FALSE)
+}
+completion_report <- build_completion_report()
+write_text_utf8(completion_report, file.path(audit_dir, "completion_report.txt"))
+message(paste(completion_report, collapse = "\n"))

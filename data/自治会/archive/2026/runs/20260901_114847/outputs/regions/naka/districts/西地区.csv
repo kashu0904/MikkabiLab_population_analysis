@@ -1,0 +1,11 @@
+﻿ward,region_key,district,jichikai,households,corporate,asof,source_url
+中央区,naka,西地区,三組町,350,True,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,西地区,中山町,165,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,西地区,南伊場町,80,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,西地区,栄町,150,True,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,西地区,西伊場町,670,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,西地区,西伊場町西,950,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,西地区,鴨江北町,1449,True,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,西地区,鴨江南町,429,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,西地区,鴨江東町,650,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
+中央区,naka,西地区,鴨江西町,1200,False,2026-04-01,https://www.hamajitiren.jp/chiiki/naka02.html
